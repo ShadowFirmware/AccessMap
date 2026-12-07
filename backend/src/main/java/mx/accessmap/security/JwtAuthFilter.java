@@ -31,7 +31,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
             jwtService.validateAndGetEmail(header.substring(7))
                     .flatMap(userRepository::findByEmailIgnoreCase)
-                    .filter(user -> user.isActive()) // una cuenta desactivada deja de autenticarse
                     .ifPresent(user -> {
                         var auth = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
                         auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

@@ -59,7 +59,7 @@ public class OsmController {
 
     /** Importa/actualiza lugares de OSM en el área indicada (zona visible del mapa del administrador). */
     @PostMapping("/admin/osm/import")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERADMIN')")
     public ImportResult importArea(@RequestBody ImportRequest req) {
         if (req == null || req.south() == null || req.west() == null || req.north() == null || req.east() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indica el área: south, west, north, east");
@@ -68,7 +68,7 @@ public class OsmController {
     }
 
     @GetMapping("/admin/osm/status")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERADMIN')")
     public Map<String, Object> status() {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("country", props.country());

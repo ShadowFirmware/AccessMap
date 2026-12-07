@@ -86,21 +86,25 @@ public class PlaceController {
         return placeService.get(id);
     }
 
+    /* Catálogo de lugares: alta, edición y baja solo del superadministrador.
+       Los usuarios avisan de datos incorrectos con un reporte (POST /{id}/reports). */
+
     @PostMapping
+    @PreAuthorize("hasRole('SUPERADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public PlaceDetail create(@Valid @RequestBody PlaceRequest req, @AuthenticationPrincipal User user) {
         return placeService.create(req, user);
     }
 
-    /** Cualquier usuario registrado puede actualizar la información (mapa colaborativo). */
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('SUPERADMIN')")
     public PlaceDetail update(@PathVariable Long id, @Valid @RequestBody PlaceRequest req,
                               @AuthenticationPrincipal User user) {
         return placeService.update(id, req, user);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         placeService.delete(id);

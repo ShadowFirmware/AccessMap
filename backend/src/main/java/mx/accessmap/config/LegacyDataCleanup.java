@@ -44,6 +44,9 @@ public class LegacyDataCleanup implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         convertEnumColumnsToVarchar();
+        // Versiones anteriores tenían el rol ADMIN (el administrador inicial): ahora es SUPERADMIN.
+        int promoted = jdbc.update("update users set role = 'SUPERADMIN' where role = 'ADMIN'");
+        if (promoted > 0) log.info("{} cuentas con el rol ADMIN pasaron a SUPERADMIN", promoted);
         jdbc.update("update places set source = 'COMUNIDAD' where source is null");
         jdbc.update("update places set community_edited = true where community_edited is null");
         recomputeLevels();

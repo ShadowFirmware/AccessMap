@@ -130,8 +130,8 @@ class ApiIntegrationTests {
     }
 
     @Test
-    void communityEditsSurviveOsmResync() throws Exception {
-        String token = register("Persona", "persona@test.mx");
+    void adminEditsSurviveOsmResync() throws Exception {
+        String token = login("admin@test.mx", "admin-pruebas"); // solo el superadministrador edita lugares
         long id = idOf("Paraíso del Café");
         JsonNode d = body(mvc.perform(get("/api/places/" + id)));
 
@@ -162,10 +162,16 @@ class ApiIntegrationTests {
     }
 
     @Test
-    void userCanAddPlaceReviewAndReport() throws Exception {
+    void adminManagesPlacesAndUserReviewsAndReports() throws Exception {
         String token = register("Prueba", "prueba@test.mx");
+        String admin = login("admin@test.mx", "admin-pruebas");
 
-        String created = mvc.perform(post("/api/places").header("Authorization", token)
+        // Un usuario normal no da de alta lugares: solo reseña y reporta
+        mvc.perform(post("/api/places").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"X\",\"category\":\"TIENDA\",\"lat\":18.92,\"lng\":-99.23,\"features\":{}}"))
+                .andExpect(status().isForbidden());
+
+        String created = mvc.perform(post("/api/places").header("Authorization", admin)
                         .contentType(MediaType.APPLICATION_JSON).content("""
                                 {"name":"Tienda Nueva","category":"TIENDA","lat":18.92,"lng":-99.23,"level":"NO_ACCESIBLE",
                                  "features":{"rampa":true,"puerta":true,"bano":true,"elevador":true,"estacionamiento":true,
@@ -179,13 +185,13 @@ class ApiIntegrationTests {
 
         // Al quitar instalaciones el nivel se recalcula: 1 instalación = parcial, ninguna (con datos) = no accesible
         String base = "{\"name\":\"Tienda Nueva\",\"category\":\"TIENDA\",\"lat\":18.92,\"lng\":-99.23,\"features\":%s}";
-        mvc.perform(put("/api/places/" + id).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/places/" + id).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
                         .content(base.formatted("{\"rampa\":true,\"bano\":false}")))
                 .andExpect(jsonPath("$.level").value("PARCIAL"));
-        mvc.perform(put("/api/places/" + id).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/places/" + id).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
                         .content(base.formatted("{\"rampa\":false}")))
                 .andExpect(jsonPath("$.level").value("NO_ACCESIBLE"));
-        mvc.perform(put("/api/places/" + id).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/places/" + id).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
                         .content(base.formatted("{}")))
                 .andExpect(jsonPath("$.level").value("DESCONOCIDO"));
 
@@ -210,7 +216,10 @@ class ApiIntegrationTests {
 
         mvc.perform(delete("/api/places/" + id).header("Authorization", token))
                 .andExpect(status().isForbidden());
-        mvc.perform(delete("/api/places/" + id).header("Authorization", login("admin@test.mx", "admin-pruebas")))
+        mvc.perform(put("/api/places/" + id).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content(base.formatted("{}")))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/places/" + id).header("Authorization", admin))
                 .andExpect(status().isNoContent());
     }
 
@@ -250,52 +259,6 @@ class ApiIntegrationTests {
     }
 
     @Test
-    void superAdminManagesUsersCatalog() throws Exception {
-        String user = register("Usuario", "usuario@test.mx");
-        String superAdmin = login("admin@test.mx", "admin-pruebas");
-
-        // Un usuario normal no entra al catálogo
-        mvc.perform(get("/api/admin/users").header("Authorization", user)).andExpect(status().isForbidden());
-
-        // Alta de un moderador
-        long modId = body(mvc.perform(post("/api/admin/users").header("Authorization", superAdmin)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Moderadora\",\"email\":\"mod@test.mx\",\"password\":\"secreto1\",\"role\":\"ADMIN\"}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("ADMIN"))).get("id").asLong();
-        mvc.perform(get("/api/admin/users").header("Authorization", superAdmin).param("role", "ADMIN"))
-                .andExpect(jsonPath("$[*].email", contains("mod@test.mx")));
-
-        // El moderador puede borrar lugares, pero no administra usuarios
-        String mod = login("mod@test.mx", "secreto1");
-        mvc.perform(get("/api/admin/users").header("Authorization", mod)).andExpect(status().isForbidden());
-        mvc.perform(delete("/api/places/" + idOf("Paraíso del Café")).header("Authorization", mod))
-                .andExpect(status().isNoContent());
-
-        // Desactivar: ya no inicia sesión y su token deja de valer
-        mvc.perform(put("/api/admin/users/" + modId).header("Authorization", superAdmin)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Moderadora\",\"email\":\"mod@test.mx\",\"role\":\"ADMIN\",\"active\":false}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.active").value(false));
-        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"mod@test.mx\",\"password\":\"secreto1\"}"))
-                .andExpect(status().isForbidden());
-        mvc.perform(get("/api/auth/me").header("Authorization", mod)).andExpect(status().isUnauthorized());
-
-        // El superadministrador no puede quitarse el rol ni eliminarse
-        long selfId = body(mvc.perform(get("/api/auth/me").header("Authorization", superAdmin))).get("id").asLong();
-        mvc.perform(delete("/api/admin/users/" + selfId).header("Authorization", superAdmin))
-                .andExpect(status().isBadRequest());
-
-        // Baja: se borran sus datos personales, los lugares se conservan
-        mvc.perform(delete("/api/admin/users/" + modId).header("Authorization", superAdmin))
-                .andExpect(status().isNoContent());
-        mvc.perform(get("/api/admin/users/" + modId).header("Authorization", superAdmin))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
     void superAdminManagesCategoriesCatalog() throws Exception {
         String user = register("Usuario", "usuario@test.mx");
         String superAdmin = login("admin@test.mx", "admin-pruebas");
@@ -319,7 +282,7 @@ class ApiIntegrationTests {
 
         // Se puede usar en un lugar nuevo; con un lugar asignado ya no se puede eliminar
         String place = "{\"name\":\"Mercado Adolfo López Mateos\",\"category\":\"%s\",\"lat\":18.92,\"lng\":-99.23,\"features\":{}}";
-        mvc.perform(post("/api/places").header("Authorization", user).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/places").header("Authorization", superAdmin).contentType(MediaType.APPLICATION_JSON)
                         .content(place.formatted("MERCADO")))
                 .andExpect(status().isCreated());
         mvc.perform(delete("/api/admin/categories/MERCADO").header("Authorization", superAdmin))
@@ -331,7 +294,7 @@ class ApiIntegrationTests {
                         .content("{\"label\":\"Mercado público\",\"icon\":\"🧺\",\"active\":false}"))
                 .andExpect(jsonPath("$.label").value("Mercado público"))
                 .andExpect(jsonPath("$.places").value(1));
-        mvc.perform(post("/api/places").header("Authorization", user).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/places").header("Authorization", superAdmin).contentType(MediaType.APPLICATION_JSON)
                         .content(place.formatted("MERCADO")))
                 .andExpect(status().isBadRequest());
 

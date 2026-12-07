@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Crea la cuenta de superadministrador la primera vez que arranca la aplicación.
- * Si la cuenta ya existe con un rol menor (versiones anteriores la creaban como ADMIN), la promueve.
+ * Si la cuenta ya existe como usuario normal, la promueve.
  * Los lugares reales se importan de OpenStreetMap (ver {@code OsmImportService});
  * no se cargan lugares, usuarios, reseñas ni reportes inventados.
  */
@@ -42,9 +42,8 @@ public class DataInitializer implements CommandLineRunner {
         var existing = users.findByEmailIgnoreCase(normalized);
         if (existing.isPresent()) {
             User u = existing.get();
-            if (u.getRole() != Role.SUPERADMIN || !u.isActive()) {
+            if (u.getRole() != Role.SUPERADMIN) {
                 u.setRole(Role.SUPERADMIN);
-                u.setActive(true);
                 users.save(u);
                 log.info("La cuenta {} ahora es superadministrador", normalized);
             }
