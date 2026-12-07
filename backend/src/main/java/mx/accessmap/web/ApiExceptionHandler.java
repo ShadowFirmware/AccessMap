@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -34,6 +35,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     ResponseEntity<Map<String, Object>> badCredentials() {
         return body(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos", null);
+    }
+
+    @ExceptionHandler(DisabledException.class)
+    ResponseEntity<Map<String, Object>> disabled() {
+        return body(HttpStatus.FORBIDDEN, "Tu cuenta está desactivada. Contacta al administrador.", null);
     }
 
     @ExceptionHandler(AuthenticationException.class)

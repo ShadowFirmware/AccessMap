@@ -29,10 +29,10 @@ app:
     expiration-hours: 24
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
-  # Cuenta de administrador que se crea en el primer arranque.
-  admin:
-    email: ${ADMIN_EMAIL:admin@accessmap.mx}
-    password: ${ADMIN_PASSWORD:cambiar-esta-contrasena}
+  # Cuenta de superadministrador que se crea en el primer arranque (administra usuarios y categorías).
+  superadmin:
+    email: ${SUPERADMIN_EMAIL:superadmin@accessmap.mx}
+    password: ${SUPERADMIN_PASSWORD:cambiar-esta-contrasena}
   # Datos reales de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
   osm:
     # Varias URLs separadas por comas: si un servidor está saturado se usa el siguiente.

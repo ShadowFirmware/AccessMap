@@ -248,4 +248,50 @@ class ApiIntegrationTests {
                         .content("{\"email\":\"admin@test.mx\",\"password\":\"incorrecta\"}"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void superAdminManagesUsersCatalog() throws Exception {
+        String user = register("Usuario", "usuario@test.mx");
+        String superAdmin = login("admin@test.mx", "admin-pruebas");
+
+        // Un usuario normal no entra al catálogo
+        mvc.perform(get("/api/admin/users").header("Authorization", user)).andExpect(status().isForbidden());
+
+        // Alta de un moderador
+        long modId = body(mvc.perform(post("/api/admin/users").header("Authorization", superAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Moderadora\",\"email\":\"mod@test.mx\",\"password\":\"secreto1\",\"role\":\"ADMIN\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("ADMIN"))).get("id").asLong();
+        mvc.perform(get("/api/admin/users").header("Authorization", superAdmin).param("role", "ADMIN"))
+                .andExpect(jsonPath("$[*].email", contains("mod@test.mx")));
+
+        // El moderador puede borrar lugares, pero no administra usuarios
+        String mod = login("mod@test.mx", "secreto1");
+        mvc.perform(get("/api/admin/users").header("Authorization", mod)).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/places/" + idOf("Paraíso del Café")).header("Authorization", mod))
+                .andExpect(status().isNoContent());
+
+        // Desactivar: ya no inicia sesión y su token deja de valer
+        mvc.perform(put("/api/admin/users/" + modId).header("Authorization", superAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Moderadora\",\"email\":\"mod@test.mx\",\"role\":\"ADMIN\",\"active\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(false));
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"mod@test.mx\",\"password\":\"secreto1\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/auth/me").header("Authorization", mod)).andExpect(status().isUnauthorized());
+
+        // El superadministrador no puede quitarse el rol ni eliminarse
+        long selfId = body(mvc.perform(get("/api/auth/me").header("Authorization", superAdmin))).get("id").asLong();
+        mvc.perform(delete("/api/admin/users/" + selfId).header("Authorization", superAdmin))
+                .andExpect(status().isBadRequest());
+
+        // Baja: se borran sus datos personales, los lugares se conservan
+        mvc.perform(delete("/api/admin/users/" + modId).header("Authorization", superAdmin))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/admin/users/" + modId).header("Authorization", superAdmin))
+                .andExpect(status().isNotFound());
+    }
 }

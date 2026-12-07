@@ -11,8 +11,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -39,6 +39,11 @@ public class User implements UserDetails {
     @Column(nullable = false, length = 20)
     private Role role = Role.USER;
 
+    /** Cuenta activa. Una cuenta desactivada no puede iniciar sesión y sus tokens dejan de valer. */
+    // Nullable para que "ddl-auto: update" pueda agregar la columna a una tabla con filas; null = activa.
+    @Column
+    private Boolean active = true;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -49,17 +54,35 @@ public class User implements UserDetails {
         this.role = role;
     }
 
+    /** Moderador o superadministrador. */
     public boolean isAdmin() {
-        return role == Role.ADMIN;
+        return role.includes(Role.ADMIN);
     }
 
+    public boolean isSuperAdmin() {
+        return role == Role.SUPERADMIN;
+    }
+
+    public boolean isActive() {
+        return !Boolean.FALSE.equals(active);
+    }
+
+    /** Jerarquía: un SUPERADMIN también tiene ROLE_ADMIN y ROLE_USER, y un ADMIN también ROLE_USER. */
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+        return Arrays.stream(Role.values())
+                .filter(role::includes)
+                .map(r -> new SimpleGrantedAuthority("ROLE_" + r.name()))
+                .toList();
     }
 
     @Override
     public String getUsername() {
         return email;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return isActive();
     }
 }
