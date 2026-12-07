@@ -3,7 +3,7 @@
 Mapa colaborativo de lugares accesibles: rampas, elevadores, baños adaptados y otros servicios.
 
 - **Problema:** las personas con discapacidad no saben de antemano qué establecimientos tienen instalaciones accesibles.
-- **Solución:** la comunidad registra lugares en un mapa, deja reseñas y reporta problemas.
+- **Solución:** un mapa de lugares con su accesibilidad. La comunidad deja reseñas y reporta problemas, y el administrador mantiene el catálogo de lugares.
 - **Funciones:** mapa, filtros de accesibilidad, reseñas y reportes comunitarios.
 - **Datos reales de todo México:** los lugares se importan de [OpenStreetMap](https://www.openstreetmap.org) con la accesibilidad que ya tienen registrada. Lo que falta lo completa la comunidad.
 
@@ -39,11 +39,10 @@ AccessMap/
 
 | Rol | Qué puede hacer |
 |---|---|
-| `USER` | Agregar y editar lugares, escribir reseñas y levantar reportes |
-| `ADMIN` (moderador) | Lo anterior, más eliminar lugares y reseñas, resolver cualquier reporte e importar de OSM |
-| `SUPERADMIN` | Lo anterior, más administrar los catálogos de **usuarios** y **categorías** en *Administración* (`/admin`) |
+| `USER` | Consultar el mapa, escribir reseñas, levantar reportes y administrar su **perfil** (`/perfil`): sus datos, su contraseña, sus reseñas y sus reportes |
+| `SUPERADMIN` (administrador) | Lo anterior, más los catálogos de **lugares** (agregar, editar, eliminar) y **categorías** en *Administración* (`/admin`). También resuelve cualquier reporte, borra reseñas e importa de OSM |
 
-Cada rol incluye los permisos del anterior. Una cuenta desactivada no puede iniciar sesión y su token deja de valer.
+Si un usuario ve un dato faltante o incorrecto, lo avisa con un reporte y el administrador corrige el lugar.
 
 ## Cómo ejecutarlo
 
@@ -59,7 +58,7 @@ Por defecto usa **H2 en archivo** (`backend/data/`), así que no hay que instala
   1. **Al arrancar** se importan del país entero los lugares que ya tienen datos de accesibilidad en OSM (unos 6,600). Corre en segundo plano y tarda unos 5 minutos. Si Overpass está saturado, se reintenta a los 2, 10 y 30 minutos, y si sigue fallando, en el siguiente arranque.
   2. **Por zonas:** el resto se importa la primera vez que alguien mira esa parte del mapa. Se usan cuadros de 0.1°, unos 11 km. El mapa muestra *"Trayendo los lugares de esta zona…"* y se actualiza solo en cuanto llegan, normalmente en menos de un minuto. Cada zona se vuelve a sincronizar después de `OSM_REFRESH_DAYS`.
 - **Moverse por el país:** el buscador también encuentra ciudades, colonias y direcciones de México con Nominatim.
-- **Superadministrador:** se crea una sola cuenta, la que indiquen `SUPERADMIN_EMAIL` y `SUPERADMIN_PASSWORD`. Desde *Administración* crea moderadores y administra las categorías. Los usuarios normales se registran desde la app.
+- **Superadministrador:** se crea una sola cuenta, la que indiquen `SUPERADMIN_EMAIL` y `SUPERADMIN_PASSWORD`. Desde *Administración* gestiona los lugares y las categorías. Los usuarios normales se registran desde la app.
 
 ```powershell
 $env:SUPERADMIN_EMAIL="tu@correo.mx"; $env:SUPERADMIN_PASSWORD="una-contraseña-segura"; mvn spring-boot:run
@@ -151,23 +150,26 @@ Abre http://localhost:5173. Vite redirige `/api` al backend en `localhost:8080`,
 | GET | `/api/auth/me` | Usuario | Usuario actual |
 | GET | `/api/places?q=&category=&levels=&features=&bbox=&near=&limit=` | Público | Buscar y filtrar lugares (detalles abajo) |
 | GET | `/api/places/{id}` | Público | Detalle con reseñas, reportes, enlace a OSM y baño adaptado más cercano |
-| POST | `/api/places` | Usuario | Agregar lugar (si no se envía `level`, se calcula) |
-| PUT | `/api/places/{id}` | Usuario | Actualizar información (mapa colaborativo) |
+| POST | `/api/places` | Admin | Agregar lugar (si no se envía `level`, se calcula) |
+| PUT | `/api/places/{id}` | Admin | Editar lugar |
 | DELETE | `/api/places/{id}` | Admin | Eliminar lugar |
 | POST | `/api/places/{id}/reviews` | Usuario | Crear o actualizar su reseña (una por persona y lugar) |
 | DELETE | `/api/reviews/{id}` | Autor / Admin | Borrar reseña |
 | POST | `/api/places/{id}/reports` | Usuario | Reportar un problema |
 | GET | `/api/reports?status=ABIERTO\|RESUELTO` | Público | Lista de reportes |
 | PATCH | `/api/reports/{id}/resolve` | Autor / Admin | Marcar reporte como resuelto |
+| GET / PUT | `/api/profile` | Usuario | Su perfil (datos y contadores) y cambio de nombre |
+| PUT | `/api/profile/password` | Usuario | Cambiar su contraseña (pide la actual) |
+| GET | `/api/profile/reviews`, `/api/profile/reports` | Usuario | Sus reseñas y sus reportes |
 | GET | `/api/stats` | Público | Totales: lugares, lugares con datos, niveles, reseñas y reportes |
 | GET | `/api/geo/search?q=` | Público | Ciudades, colonias y direcciones de México (Nominatim) |
 | GET | `/api/geo/reverse?lat=&lng=` | Usuario | Dirección aproximada de un punto (Nominatim) |
 | POST | `/api/admin/osm/import` | Admin | Importar de OSM un área `{south, west, north, east}` de máximo 0.6° |
 | GET | `/api/admin/osm/status` | Admin | Estado de la importación nacional y de las zonas en carga |
 | GET | `/api/categories` | Público | Catálogo de categorías (con cuántos lugares tiene cada una) |
-| POST / PUT / DELETE | `/api/admin/categories[/{code}]` | SuperAdmin | Alta, edición y baja de categorías (las base y las que tienen lugares solo se desactivan) |
-| GET / POST | `/api/admin/users` | SuperAdmin | Listar (`?q=| GET | `/api/admin/osm/status` | Admin | Estado de la importación nacional y de las zonas en carga |role=`) y crear usuarios con cualquier rol |
-| GET / PUT / DELETE | `/api/admin/users/{id}` | SuperAdmin | Consultar, editar (nombre, correo, rol, activa, contraseña) y eliminar |
+| POST / PUT / DELETE | `/api/admin/categories[/{code}]` | Admin | Alta, edición y baja de categorías (las base y las que tienen lugares solo se desactivan) |
+
+*Admin* = rol `SUPERADMIN`. *Usuario* = cualquier cuenta con sesión iniciada.
 
 **Parámetros de `GET /api/places`:**
 - `bbox` = `sur,oeste,norte,este`: el área visible.
@@ -189,7 +191,7 @@ Los envíos protegidos usan el encabezado `Authorization: Bearer <token>`.
 
 ## Modelo de datos
 
-- **User**: nombre, correo, contraseña (BCrypt), rol `USER` / `ADMIN` / `SUPERADMIN` y si está activa.
+- **User**: nombre, correo, contraseña (BCrypt) y rol `USER` / `SUPERADMIN`.
 - **PlaceCategory** (tabla `categories`): clave, nombre, icono, activa y orden. Se siembra con las 12 categorías base.
 - **Place**:
   - Nombre, categoría, dirección, latitud y longitud, nivel, descripción, instalaciones (embebidas), horario, teléfono y sitio web.
