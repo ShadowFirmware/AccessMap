@@ -30,8 +30,20 @@ El nivel no se elige a mano: se calcula con las 8 instalaciones (entrada sin esc
 AccessMap/
 ├── backend/          API REST (Spring Boot)
 ├── frontend/         Aplicación web (React)
-└── prototipo-html/   Primer prototipo estático (referencia)
+├── infra/            Infraestructura compartida del EC2 (nginx, Certbot, MySQL, DuckDNS)
+├── prototipo-html/   Primer prototipo estático (referencia)
+└── docker-compose.yml · Jenkinsfile · .env.example   Despliegue en Docker
 ```
+
+### Roles
+
+| Rol | Qué puede hacer |
+|---|---|
+| `USER` | Agregar y editar lugares, escribir reseñas y levantar reportes |
+| `ADMIN` (moderador) | Lo anterior, más eliminar lugares y reseñas, resolver cualquier reporte e importar de OSM |
+| `SUPERADMIN` | Lo anterior, más administrar los catálogos de **usuarios** y **categorías** en *Administración* (`/admin`) |
+
+Cada rol incluye los permisos del anterior. Una cuenta desactivada no puede iniciar sesión y su token deja de valer.
 
 ## Cómo ejecutarlo
 
@@ -41,20 +53,19 @@ AccessMap/
 cd backend
 mvn spring-boot:run
 ```
-
 Por defecto usa **H2 en archivo** (`backend/data/`), así que no hay que instalar nada. No trae datos inventados:
 
 - **Lugares de todo México**, en dos partes:
   1. **Al arrancar** se importan del país entero los lugares que ya tienen datos de accesibilidad en OSM (unos 6,600). Corre en segundo plano y tarda unos 5 minutos. Si Overpass está saturado, se reintenta a los 2, 10 y 30 minutos, y si sigue fallando, en el siguiente arranque.
   2. **Por zonas:** el resto se importa la primera vez que alguien mira esa parte del mapa. Se usan cuadros de 0.1°, unos 11 km. El mapa muestra *"Trayendo los lugares de esta zona…"* y se actualiza solo en cuanto llegan, normalmente en menos de un minuto. Cada zona se vuelve a sincronizar después de `OSM_REFRESH_DAYS`.
 - **Moverse por el país:** el buscador también encuentra ciudades, colonias y direcciones de México con Nominatim.
-- **Administrador:** se crea una sola cuenta, la que indiquen `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Los usuarios normales se registran desde la app.
+- **Superadministrador:** se crea una sola cuenta, la que indiquen `SUPERADMIN_EMAIL` y `SUPERADMIN_PASSWORD`. Desde *Administración* crea moderadores y administra las categorías. Los usuarios normales se registran desde la app.
 
 ```powershell
-$env:ADMIN_EMAIL="tu@correo.mx"; $env:ADMIN_PASSWORD="una-contraseña-segura"; mvn spring-boot:run
+$env:SUPERADMIN_EMAIL="tu@correo.mx"; $env:SUPERADMIN_PASSWORD="una-contraseña-segura"; mvn spring-boot:run
 ```
 
-Si no defines esas variables, el administrador es `admin@accessmap.mx` con contraseña `cambiar-esta-contrasena`, y el log muestra una advertencia. Las variables solo se usan si la cuenta aún no existe.
+Si no defines esas variables, el superadministrador es `superadmin@accessmap.mx` con contraseña `cambiar-esta-contrasena`, y el log muestra una advertencia. Las variables solo se usan si la cuenta aún no existe.
 
 **Bases creadas con la versión anterior:** al arrancar se borran automáticamente los 14 lugares ficticios y los usuarios `@demo.mx`, con sus reseñas y reportes. Las cuentas reales y los lugares agregados a mano se conservan.
 
@@ -87,7 +98,7 @@ $env:DB_PASSWORD="tu_contraseña"; mvn spring-boot:run "-Dspring-boot.run.profil
 DB_PASSWORD=tu_contraseña mvn spring-boot:run -Dspring-boot.run.profiles=mysql
 ```
 
-La base `accessmap` se crea sola. Variables disponibles: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ORIGINS`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
+La base `accessmap` se crea sola. Variables disponibles: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ORIGINS`, `SUPERADMIN_EMAIL` y `SUPERADMIN_PASSWORD`.
 
 **Pruebas:** `mvn test` prueba la API con un extracto real de OSM guardado en `src/test/resources/osm/`, sin conexión a internet.
 
@@ -114,6 +125,23 @@ Abre http://localhost:5173. Vite redirige `/api` al backend en `localhost:8080`,
 - **El mapa sale vacío al arrancar por primera vez:** la importación de OpenStreetMap todavía está en curso. En el log del backend aparece "Importación inicial de OpenStreetMap: …" cuando termina.
 - **Producción:** `npm run build` genera `frontend/dist/`. Si el backend está en otro dominio, define `VITE_API_URL` antes del build y agrega ese dominio a `CORS_ORIGINS`.
 
+## Despliegue (Docker + Jenkins en AWS EC2)
+
+- **Entornos:** cada rama se publica detrás del proxy inverso compartido, con HTTPS y su propia base MySQL.
+
+  | Rama | URL | Base |
+  |---|---|---|
+  | `test` | `https://<dominio>/accessmap-test/` (API en `/accessmap-test-api/`) | `accessmap_test` |
+  | `prod` | `https://<dominio>/accessmap/` (API en `/accessmap-api/`) | `accessmap_prod` |
+
+- **Flujo de ramas:** `main` (subida inicial) → `develop` → PR a `test` → PR a `prod`. El webhook de GitHub dispara el `Jenkinsfile`, que:
+  1. toma el `.env` de las credenciales de Jenkins,
+  2. construye las imágenes (las pruebas del backend corren dentro del build),
+  3. levanta el `docker-compose.yml` en la red `proxy-net`, sin puertos expuestos,
+  4. espera a que la API esté sana.
+- **Variables:** ver `.env.example`.
+- **Infraestructura del EC2:** proxy inverso, Certbot, MySQL y DuckDNS. Instrucciones paso a paso en [`infra/README.md`](infra/README.md).
+
 ## API REST
 
 | Método | Ruta | Acceso | Descripción |
@@ -136,6 +164,10 @@ Abre http://localhost:5173. Vite redirige `/api` al backend en `localhost:8080`,
 | GET | `/api/geo/reverse?lat=&lng=` | Usuario | Dirección aproximada de un punto (Nominatim) |
 | POST | `/api/admin/osm/import` | Admin | Importar de OSM un área `{south, west, north, east}` de máximo 0.6° |
 | GET | `/api/admin/osm/status` | Admin | Estado de la importación nacional y de las zonas en carga |
+| GET | `/api/categories` | Público | Catálogo de categorías (con cuántos lugares tiene cada una) |
+| POST / PUT / DELETE | `/api/admin/categories[/{code}]` | SuperAdmin | Alta, edición y baja de categorías (las base y las que tienen lugares solo se desactivan) |
+| GET / POST | `/api/admin/users` | SuperAdmin | Listar (`?q=| GET | `/api/admin/osm/status` | Admin | Estado de la importación nacional y de las zonas en carga |role=`) y crear usuarios con cualquier rol |
+| GET / PUT / DELETE | `/api/admin/users/{id}` | SuperAdmin | Consultar, editar (nombre, correo, rol, activa, contraseña) y eliminar |
 
 **Parámetros de `GET /api/places`:**
 - `bbox` = `sur,oeste,norte,este`: el área visible.
@@ -157,7 +189,8 @@ Los envíos protegidos usan el encabezado `Authorization: Bearer <token>`.
 
 ## Modelo de datos
 
-- **User**: nombre, correo, contraseña (BCrypt), rol `USER` / `ADMIN`.
+- **User**: nombre, correo, contraseña (BCrypt), rol `USER` / `ADMIN` / `SUPERADMIN` y si está activa.
+- **PlaceCategory** (tabla `categories`): clave, nombre, icono, activa y orden. Se siembra con las 12 categorías base.
 - **Place**:
   - Nombre, categoría, dirección, latitud y longitud, nivel, descripción, instalaciones (embebidas), horario, teléfono y sitio web.
   - Origen: `OSM` o `COMUNIDAD`. Los de OSM guardan su tipo e id, y ese par es único.
