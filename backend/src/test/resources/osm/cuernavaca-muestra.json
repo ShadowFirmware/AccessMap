@@ -1,0 +1,734 @@
+{
+ "osm3s": {
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "generator": "Overpass API 0.7.62.11 87bfad18",
+ "elements": [
+  {
+   "type": "node",
+   "id": 1932293503,
+   "lat": 18.9347556,
+   "lon": -99.2287897,
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:housenumber": "S/N",
+    "addr:postcode": "62270",
+    "addr:state": "Morelos",
+    "addr:street": "Avenida Poder Legislativo",
+    "amenity": "fast_food",
+    "branch": "Plaza Cuernavaca",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "brand:wikipedia": "en:McDonald's",
+    "cuisine": "burger",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "name": "McDonald's",
+    "opening_hours": "Mo-Su 08:00-22:00",
+    "parking": "yes",
+    "takeaway": "yes",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5838859680,
+   "lat": 18.9203931,
+   "lon": -99.2339753,
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:housenumber": "110",
+    "addr:postcode": "62000",
+    "addr:street": "Fray Bartolomé de las Casas",
+    "air_conditioning": "yes",
+    "bar": "yes",
+    "contact:facebook": "@LasCasasBBHotel",
+    "contact:instagram": "lascasasbbhotel",
+    "description": "Boutique hotel in the historic center of Cuernavaca across from the Palace of Cortés. Offers 11 rooms, courtyard garden with heated pool, spa and on-site restaurant. Walking distance to the cathedral, museums and main plaza.",
+    "email": "reservaciones@lascasasbb.com",
+    "internet_access": "yes",
+    "internet_access:fee": "no",
+    "name": "Las Casas B+B Boutique Hotel, Spa & Restaurante Cuernavaca",
+    "opening_hours": "24/7",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "phone": "+52 777 318 7777",
+    "reservation": "yes",
+    "rooms": "11",
+    "short_name": "Las Casas B+B",
+    "smoking": "no",
+    "stars": "4",
+    "tourism": "hotel",
+    "website": "https://lascasasbb.com/es/",
+    "wheelchair": "limited",
+    "wikidata": "Q111415705"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5838859681,
+   "lat": 18.920336,
+   "lon": -99.2340028,
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:housenumber": "110",
+    "addr:neighbourhood": "Centro",
+    "addr:postcode": "62000",
+    "addr:street": "Fray Bartolomé de las Casas",
+    "amenity": "restaurant",
+    "bar": "yes",
+    "brewery": "various",
+    "changing_table": "yes",
+    "contact:facebook": "@houserestaurantecuernavaca",
+    "contact:instagram": "houserestaurante",
+    "cuisine": "mexican;mediterranean",
+    "delivery": "yes",
+    "description": "Mexican-Mediterranean restaurant located inside Las Casas B+B Boutique Hotel in the historic center of Cuernavaca, across from the Palace of Cortés. Serves breakfast, brunch, lunch and dinner in a garden setting.",
+    "diet:chicken": "yes",
+    "diet:fish": "yes",
+    "diet:healthy": "yes",
+    "diet:meat": "yes",
+    "diet:mediterranean": "yes",
+    "diet:seafood": "yes",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "email": "reservaciones@lascasasbb.com",
+    "highchair": "yes",
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "loc_name": "HOUSE",
+    "name": "House Restaurante Cuernavaca",
+    "official_name": "HOUSE. Restaurante Cuernavaca",
+    "opening_hours": "Mo-Su 08:00-23:00",
+    "outdoor_seating": "yes",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "phone": "+52 777 318 7777",
+    "reservation": "yes",
+    "smoking": "no",
+    "stroller": "limited",
+    "takeaway": "yes",
+    "toilets": "yes",
+    "website": "https://lascasasbb.com/es/house-restaurante-en-cuernavaca/",
+    "website:menu": "https://lascasasbb.com/es/house-restaurante-en-cuernavaca/menu-de-cena/",
+    "wheelchair": "limited"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6307243063,
+   "lat": 18.9343179,
+   "lon": -99.2310932,
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:housenumber": "205",
+    "addr:postcode": "62270",
+    "addr:street": "Avenida Vicente Guerrero",
+    "addr:suburb": "Lomas de la Selva",
+    "description": "Sede en Cuernavaca de Papalote Museo del Niño, abierta en 2008 en un inmueble de más de 3000 m² aportado por Costco México. Museo interactivo para aprender jugando, con más de 40 exhibiciones permanentes.",
+    "fee": "yes",
+    "museum": "children",
+    "name": "Papalote Museo del Niño",
+    "opening_hours": "Tu-Th 09:00-18:00; Fr-Su 10:00-18:00",
+    "operator": "Papalote Museo del Niño",
+    "phone": "+52 777 832 8800",
+    "tourism": "museum",
+    "website": "https://cuernavaca.papalote.org.mx/",
+    "wheelchair": "yes",
+    "wikidata": "Q6060076",
+    "wikimedia_commons": "File:PAPALOTE Cuernavaca.jpg",
+    "wikipedia": "es:Papalote Cuernavaca"
+   }
+  },
+  {
+   "type": "node",
+   "id": 8038547975,
+   "lat": 18.8903842,
+   "lon": -99.2274671,
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:colonia": "El Polvorín",
+    "addr:housenumber": "14-B",
+    "addr:postcode": "62070",
+    "addr:state": "Morelos",
+    "addr:street": "Avenida Morelos Sur",
+    "amenity": "fast_food",
+    "branch": "Palmira",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "brand:wikipedia": "en:McDonald's",
+    "cuisine": "burger",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "name": "McDonald's",
+    "opening_hours": "Mo-Su 08:00-22:45",
+    "parking": "yes",
+    "takeaway": "yes",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 8613738384,
+   "lat": 18.9221815,
+   "lon": -99.2366781,
+   "tags": {
+    "amenity": "cafe",
+    "check_date": "2026-11-04",
+    "cuisine": "colombian;mexican",
+    "internet_access": "wlan",
+    "internet_access:fee": "customers",
+    "level": "1",
+    "name": "El Paraíso del Café",
+    "opening_hours": "Mo-Su 10:00-20:00",
+    "outdoor_seating": "no",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "phone": "+52 777 245 1580",
+    "wheelchair": "no"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13101011001,
+   "lat": 18.9215925,
+   "lon": -99.2366192,
+   "tags": {
+    "amenity": "toilets",
+    "level": "2",
+    "wheelchair": "no"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13191604473,
+   "lat": 18.938192,
+   "lon": -99.2384614,
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:housenumber": "717",
+    "addr:neighbourhood": "Miraval",
+    "addr:postcode": "62270",
+    "addr:state": "morelos",
+    "addr:street": "Calle Francisco I. Madero",
+    "addr:unit": "3",
+    "internet_access": "wlan",
+    "loc_name": "Verdin Bike Garage",
+    "name": "Verdin Bike Garage",
+    "opening_hours": "Mo-Su 08:00-22:00",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:coins": "yes",
+    "payment:contactless": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "payment:mastercard": "yes",
+    "payment:mastercard_contactless": "yes",
+    "payment:nfc": "yes",
+    "payment:visa": "yes",
+    "payment:visa_debit": "yes",
+    "phone": "+52 777 563 6108",
+    "service:bicycle:bicycle": "yes",
+    "service:bicycle:chaintool": "yes",
+    "service:bicycle:cleaning": "yes",
+    "service:bicycle:parking": "yes",
+    "service:bicycle:parts": "yes",
+    "service:bicycle:repair": "yes",
+    "service:bicycle:retail": "yes",
+    "service:bicycle:service": "yes",
+    "service:bicycle:tools": "yes",
+    "shop": "bicycle",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13318505449,
+   "lat": 18.9209965,
+   "lon": -99.2172534,
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:housenumber": "125",
+    "addr:postcode": "62420",
+    "addr:state": "Mor.",
+    "addr:street": "Avenida Cuauhtémoc",
+    "healthcare": "alternative",
+    "name": "Alphabiotista Cuerna",
+    "opening_hours": "Mo-Th 11:00-14:00,16:30-19:00; Tu off; Sa 10:00-14:00",
+    "phone": "+52 777 688 6601",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 236653427,
+   "center": {
+    "lat": 18.9002189,
+    "lon": -99.181071
+   },
+   "tags": {
+    "addr:city": "Jiutepec",
+    "addr:postcode": "62553",
+    "addr:state": "morelos",
+    "addr:street": "Emiliano Zapata",
+    "amenity": "school",
+    "denomination": "sin_religion",
+    "destination": "escuela_secundaria_tecnica_30",
+    "grades": "1-3 de secundaria",
+    "name": "Secundaria Técnica No.30 \"Constitución\"",
+    "operator": "Lic. Oscar Antunes Rodrigues",
+    "operator:type": "school",
+    "religion": "sin_religion",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 338027684,
+   "center": {
+    "lat": 18.8752115,
+    "lon": -99.2199934
+   },
+   "tags": {
+    "amenity": "pharmacy",
+    "brand": "Farmacias Similares",
+    "brand:wikidata": "Q62564610",
+    "building": "commercial",
+    "dispensing": "yes",
+    "healthcare": "pharmacy",
+    "name": "Farmacias Similares",
+    "opening_hours": "week 1-53/2 Fr 09:00-12:00; week 2-52/2 We 09:00-12:00",
+    "operator": "Farmacias Similares",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 425242391,
+   "center": {
+    "lat": 18.9391112,
+    "lon": -99.2243759
+   },
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:housenumber": "501",
+    "addr:postcode": "62260",
+    "addr:street": "Av. Reforma",
+    "description": "Parque con pista para correr y juegos para niños",
+    "leisure": "park",
+    "name": "Parque Reforma",
+    "source": "local knowledge;aerial imagery",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 454902394,
+   "center": {
+    "lat": 18.8762748,
+    "lon": -99.2197332
+   },
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:country": "MX",
+    "addr:state": "Morelos",
+    "amenity": "university",
+    "internet_access": "yes",
+    "internet_access:fee": "customers",
+    "name": "TecNM / CENIDET",
+    "opening_hours": "08:00 - 20:00",
+    "source": "survey;local knowledge",
+    "source:date": "11-23-2016",
+    "website": "https://www.cenidet.edu.mx/",
+    "wheelchair": "yes",
+    "wikidata": "Q28106833"
+   }
+  },
+  {
+   "type": "way",
+   "id": 456865347,
+   "center": {
+    "lat": 18.8829558,
+    "lon": -99.2196981
+   },
+   "tags": {
+    "amenity": "pharmacy",
+    "brand": "Farmacia Guadalajara",
+    "brand:wikidata": "Q5435609",
+    "brand:wikipedia": "en:Farmacias Guadalajara",
+    "building": "yes",
+    "dispensing": "yes",
+    "healthcare": "pharmacy",
+    "height": "9",
+    "name": "Farmacia Guadalajara",
+    "opening_hours": "24/7",
+    "payment:coins": "yes",
+    "payment:cryptocurrencies": "no",
+    "payment:electronic_purses": "no",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "payment:visa_debit": "yes",
+    "source": "survey",
+    "source:date": "11-30-2016",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 499432659,
+   "center": {
+    "lat": 18.8997447,
+    "lon": -99.231101
+   },
+   "tags": {
+    "amenity": "pharmacy",
+    "brand": "Farmacias Similares",
+    "brand:wikidata": "Q62564610",
+    "building": "yes",
+    "healthcare": "pharmacy",
+    "name": "Farmacias Similares",
+    "source": "bing;survey",
+    "source:date": "06-10-2017",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 555821492,
+   "center": {
+    "lat": 18.8789074,
+    "lon": -99.2185545
+   },
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:housenumber": "113",
+    "addr:postcode": "62050",
+    "addr:street": "Reforma",
+    "amenity": "library",
+    "building": "yes",
+    "description": "Biblioteca del INEEL",
+    "image": "https://goo.gl/maps/mAG34u9zHd22",
+    "internet_access:fee": "no",
+    "name": "Biblioteca INEEL",
+    "opening_hours": "Mo-Fr 08:00-16:00",
+    "operator": "INEEL",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1028268012,
+   "center": {
+    "lat": 18.9478722,
+    "lon": -99.2347714
+   },
+   "tags": {
+    "addr:city": "Cuernavaca Morelos",
+    "addr:housenumber": "1100-B, El empleado",
+    "addr:postcode": "62250",
+    "addr:street": "Av.Domingo Diez",
+    "amenity": "restaurant",
+    "branch": "Domingo Diez Morelos",
+    "brand": "Toks",
+    "brand:wikidata": "Q48835586",
+    "brand:wikipedia": "en:Toks",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Toks",
+    "website": "https://www.toks.com.mx/",
+    "wheelchair": "yes",
+    "wheelchair:description": "Restaurante con estacionamiento, cuenta con rampas para acceso, baños muy accesibles para silla de ruedas."
+   }
+  },
+  {
+   "type": "way",
+   "id": 1207116332,
+   "center": {
+    "lat": 18.9655665,
+    "lon": -99.2542366
+   },
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:housenumber": "100",
+    "addr:postcode": "62120",
+    "addr:street": "Avenida General Francisco Villa",
+    "air_conditioning": "yes",
+    "bar": "yes",
+    "brand": "Ostar Grupo Hotelero",
+    "building": "yes",
+    "contact:facebook": "https://www.facebook.com/HotelRacquetCuernavaca",
+    "description": "Built in 1939, the Hotel Racquet Cuernavaca is a 5-star colonial hotel with modern facilities such as tennis courts, event venues, outdoor swimming pool, restaurant, bar, free Wi-Fi and other convenient services.",
+    "email": "reservar@hotelracquet.com",
+    "image": "https://www.hotelracquet.com/cache/94/32/9432911f2022574134f9976a4a72080f.jpg",
+    "internet_access": "yes",
+    "internet_access:fee": "no",
+    "layer": "1",
+    "name": "Hotel Racquet Cuernavaca",
+    "opening_hours": "24/7",
+    "operator": "Ostar Grupo Hotelero",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "payment:maestro": "yes",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "payment:visa_debit": "yes",
+    "payment:visa_electron": "yes",
+    "phone": "+52 777 101 0350",
+    "reservation": "yes",
+    "rooms": "52",
+    "smoking": "outside",
+    "source": "https://www.hotelracquet.com",
+    "stars": "5",
+    "tourism": "hotel",
+    "website": "https://www.hotelracquet.com",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 29435733,
+   "center": {
+    "lat": 18.9243626,
+    "lon": -99.2318093
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Parque Cri-Cri",
+    "source": "survey"
+   }
+  },
+  {
+   "type": "way",
+   "id": 29440596,
+   "center": {
+    "lat": 18.9299989,
+    "lon": -99.2310292
+   },
+   "tags": {
+    "amenity": "bus_station",
+    "bus": "yes",
+    "name": "Terminal Casino de la Selva",
+    "network": "Cuernavaca Casino-Ciudad de México",
+    "operator": "Grupo Pullman de Morelos",
+    "public_transport": "station"
+   }
+  },
+  {
+   "type": "way",
+   "id": 29442046,
+   "center": {
+    "lat": 18.9304228,
+    "lon": -99.2220874
+   },
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:postcode": "62290",
+    "addr:street": "Calle Río Balsas",
+    "description": "Centro ceremonial del Posclásico con un gran basamento de templos gemelos. En la Revolución los zapatistas usaron el cerro, llamado El Mogote, como posición de artillería; las excavaciones empezaron en 1921.",
+    "fee": "yes",
+    "historic": "archaeological_site",
+    "name": "Teopanzolco",
+    "opening_hours": "We-Su 09:00-16:00",
+    "operator": "Instituto Nacional de Antropología e Historia",
+    "tourism": "attraction",
+    "website": "https://lugares.inah.gob.mx/es/node/4468",
+    "wikidata": "Q2404076",
+    "wikimedia_commons": "Category:Teopanzolco",
+    "wikipedia": "es:Teopanzolco"
+   }
+  },
+  {
+   "type": "way",
+   "id": 147086544,
+   "center": {
+    "lat": 18.929811,
+    "lon": -99.2395665
+   },
+   "tags": {
+    "name": "Los Canarios",
+    "tourism": "hotel"
+   }
+  },
+  {
+   "type": "node",
+   "id": 381569460,
+   "lat": 18.920868,
+   "lon": -99.2365144,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5284749116,
+   "lat": 18.9575806,
+   "lon": -99.2028523,
+   "tags": {
+    "access": "yes",
+    "amenity": "toilets",
+    "drinking_water": "no",
+    "fee": "yes",
+    "female": "yes",
+    "male": "yes",
+    "toilets:disposal": "flush",
+    "toilets:position": "seated;urinal"
+   }
+  },
+  {
+   "type": "node",
+   "id": 323247345,
+   "lat": 18.9198439,
+   "lon": -99.2371835,
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:housenumber": "180",
+    "addr:postcode": "62000",
+    "addr:street": "Avenida José María Morelos y Pavón",
+    "addr:suburb": "Centro",
+    "amenity": "university",
+    "email": "etdm.eventos@uaem.mx",
+    "name": "Escuela de Teatro, Danza y Música",
+    "operator": "Universidad Autónoma del Estado de Morelos",
+    "phone": "+52 777 316 1626",
+    "short_name": "ETDM",
+    "website": "https://etdm.uaem.mx/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 346292238,
+   "lat": 18.9438884,
+   "lon": -99.2387211,
+   "tags": {
+    "amenity": "school",
+    "name": "Josefa Ortiz de Domínguez"
+   }
+  },
+  {
+   "type": "node",
+   "id": 346299634,
+   "lat": 18.9557282,
+   "lon": -99.2418536,
+   "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Bellavista"
+   }
+  },
+  {
+   "type": "node",
+   "id": 350462105,
+   "lat": 18.9401427,
+   "lon": -99.2369661,
+   "tags": {
+    "amenity": "hospital",
+    "name": "Inovamed"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1033901992,
+   "lat": 18.9350079,
+   "lon": -99.1925729,
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:postcode": "62370",
+    "addr:state": "Morelos",
+    "amenity": "cinema",
+    "branch": "Cuernavaca",
+    "brand": "Cinépolis",
+    "brand:wikidata": "Q5686673",
+    "brand:wikipedia": "en:Cinépolis",
+    "name": "Cinépolis",
+    "website": "https://cinepolis.com/cartelera/cuernavaca/cinepolis-cuernavaca"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1033907965,
+   "lat": 18.9359618,
+   "lon": -99.2000032,
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:postcode": "62330",
+    "addr:street": "Diana",
+    "amenity": "restaurant",
+    "cuisine": "argentinian",
+    "name": "Parrilla Argentina"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1033920078,
+   "lat": 18.9429284,
+   "lon": -99.2092831,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "terrarium"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1033920635,
+   "lat": 18.9429284,
+   "lon": -99.2097337,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "guamuchil"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1138307395,
+   "lat": 18.9353464,
+   "lon": -99.2294753,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Sanborns"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1608096298,
+   "lat": 18.9230931,
+   "lon": -99.2286694,
+   "tags": {
+    "amenity": "school",
+    "name": "Kinder Carmen Oliveros"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1932293503,
+   "lat": 18.9347556,
+   "lon": -99.2287897,
+   "tags": {
+    "addr:city": "Cuernavaca",
+    "addr:housenumber": "S/N",
+    "addr:postcode": "62270",
+    "addr:state": "Morelos",
+    "addr:street": "Avenida Poder Legislativo",
+    "amenity": "fast_food",
+    "branch": "Plaza Cuernavaca",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "brand:wikipedia": "en:McDonald's",
+    "cuisine": "burger",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "name": "McDonald's",
+    "opening_hours": "Mo-Su 08:00-22:00",
+    "parking": "yes",
+    "takeaway": "yes",
+    "wheelchair": "yes"
+   }
+  }
+ ]
+}

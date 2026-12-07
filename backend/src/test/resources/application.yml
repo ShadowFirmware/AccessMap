@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:accessmap-test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+
+app:
+  jwt:
+    secret: clave-de-pruebas-de-accessmap-suficientemente-larga-123456
+    expiration-hours: 1
+  cors:
+    allowed-origins: http://localhost:5173
+  admin:
+    email: admin@test.mx
+    password: admin-pruebas
+  osm:
+    overpass-url: http://localhost:1/no-usar
+    nominatim-url: http://localhost:1/no-usar
+    user-agent: AccessMap-tests
+    # Las pruebas no deben depender de internet.
+    import-on-startup: false
+    auto-load: false
+    refresh-days: 30
+    country: MX
+    country-bbox: 14.3,-118.7,32.8,-86.5

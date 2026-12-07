@@ -1,0 +1,49 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: accessmap
+  # Por defecto: H2 en archivo (./data), no requiere instalar nada.
+  # Para MySQL ejecuta con el perfil "mysql" (ver application-mysql.yml).
+  datasource:
+    url: jdbc:h2:file:./data/accessmap;MODE=MySQL;AUTO_SERVER=TRUE
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 100
+  jackson:
+    default-property-inclusion: always
+
+app:
+  jwt:
+    # Cámbialo en producción (mínimo 32 caracteres) con la variable de entorno JWT_SECRET.
+    secret: ${JWT_SECRET:accessmap-clave-de-desarrollo-cambiala-en-produccion-1234567890}
+    expiration-hours: 24
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  # Cuenta de administrador que se crea en el primer arranque.
+  admin:
+    email: ${ADMIN_EMAIL:admin@accessmap.mx}
+    password: ${ADMIN_PASSWORD:cambiar-esta-contrasena}
+  # Datos reales de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
+  osm:
+    # Varias URLs separadas por comas: si un servidor está saturado se usa el siguiente.
+    overpass-url: ${OSM_OVERPASS_URL:https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter,https://overpass.kumi.systems/api/interpreter}
+    nominatim-url: ${OSM_NOMINATIM_URL:https://nominatim.openstreetmap.org}
+    user-agent: ${OSM_USER_AGENT:AccessMap/1.0 (mapa colaborativo de accesibilidad)}
+    # País que cubre el mapa y el rectángulo que lo contiene (sur,oeste,norte,este).
+    country: ${OSM_COUNTRY:MX}
+    country-bbox: ${OSM_COUNTRY_BBOX:14.3,-118.7,32.8,-86.5}
+    # Al arrancar: traer de todo el país los lugares que ya tienen datos de accesibilidad (unos 6,600, ~5 min).
+    import-on-startup: ${OSM_IMPORT_ON_STARTUP:true}
+    # El resto se importa por zonas, la primera vez que alguien mira esa parte del mapa.
+    auto-load: ${OSM_AUTO_LOAD:true}
+    refresh-days: ${OSM_REFRESH_DAYS:30}

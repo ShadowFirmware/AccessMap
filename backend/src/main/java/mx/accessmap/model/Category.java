@@ -1,0 +1,5 @@
+package mx.accessmap.model;
+
+public enum Category {
+    RESTAURANTE, CAFE, TIENDA, SALUD, EDUCACION, CULTURA, GOBIERNO, TRANSPORTE, BANCO, HOTEL, PARQUE, SANITARIO
+}
