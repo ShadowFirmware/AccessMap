@@ -10,7 +10,8 @@ import { CategoriesProvider } from './context/CategoriesContext.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter>
+    {/* basename = ruta de publicación (VITE_BASE_PATH), p. ej. /accessmap */}
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <ToastProvider>
         <AuthProvider>
           <CategoriesProvider>

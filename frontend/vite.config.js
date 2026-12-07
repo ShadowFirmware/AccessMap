@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react';
 // En desarrollo, las llamadas a /api se redirigen al backend de Spring Boot.
 // Si el backend corre en otro puerto: BACKEND_URL=http://localhost:8081 npm run dev
 export default defineConfig({
+  // Ruta donde se publica la app. Detrás del proxy inverso del EC2 es, p. ej., /accessmap/ (ver Dockerfile).
+  base: process.env.VITE_BASE_PATH || '/',
   plugins: [react()],
   server: {
     port: 5173,
