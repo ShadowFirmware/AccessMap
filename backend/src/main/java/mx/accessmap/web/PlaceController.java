@@ -8,7 +8,6 @@ import mx.accessmap.dto.ReportDtos.ReportRequest;
 import mx.accessmap.dto.ReviewDtos.ReviewDto;
 import mx.accessmap.dto.ReviewDtos.ReviewRequest;
 import mx.accessmap.model.AccessLevel;
-import mx.accessmap.model.Category;
 import mx.accessmap.model.User;
 import mx.accessmap.service.PlaceService;
 import mx.accessmap.service.ReportService;
@@ -50,7 +49,7 @@ public class PlaceController {
      */
     @GetMapping
     public ResponseEntity<List<PlaceSummary>> search(@RequestParam(required = false) String q,
-                                                     @RequestParam(required = false) Category category,
+                                                     @RequestParam(required = false) String category,
                                                      @RequestParam(required = false) Set<AccessLevel> levels,
                                                      @RequestParam(required = false) Set<String> features,
                                                      @RequestParam(required = false) String bbox,

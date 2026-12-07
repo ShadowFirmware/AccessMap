@@ -231,7 +231,7 @@ public class OsmImportService {
                     counts[1]++;
                 }
                 p.setName(o.name());
-                p.setCategory(o.category());
+                p.setCategory(o.category().name());
                 p.setLat(o.lat());
                 p.setLng(o.lng());
                 if (o.address() != null) p.setAddress(o.address());

@@ -3,7 +3,6 @@ package mx.accessmap.dto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import mx.accessmap.model.AccessLevel;
-import mx.accessmap.model.Category;
 import mx.accessmap.model.Features;
 import mx.accessmap.model.PlaceSource;
 
@@ -18,7 +17,7 @@ public final class PlaceDtos {
     /** Datos para crear o editar un lugar. El nivel no se envía: se calcula a partir de {@code features}. */
     public record PlaceRequest(
             @NotBlank(message = "El nombre es obligatorio") @Size(max = 150) String name,
-            @NotNull(message = "La categoría es obligatoria") Category category,
+            @NotBlank(message = "La categoría es obligatoria") @Size(max = 20) String category,
             @Size(max = 150) String address,
             @NotNull @DecimalMin("-90") @DecimalMax("90") Double lat,
             @NotNull @DecimalMin("-180") @DecimalMax("180") Double lng,
@@ -30,14 +29,14 @@ public final class PlaceDtos {
 
     /** Versión resumida para la lista y los marcadores del mapa. */
     public record PlaceSummary(
-            Long id, String name, Category category, AccessLevel level, String address,
+            Long id, String name, String category, AccessLevel level, String address,
             double lat, double lng, Features features,
             Double avgRating, long reviewCount, long openReports) {}
 
     public record Nearest(Long id, String name, double distance) {}
 
     public record PlaceDetail(
-            Long id, String name, Category category, AccessLevel level, String address,
+            Long id, String name, String category, AccessLevel level, String address,
             double lat, double lng, Features features, String description,
             String phone, String website, String openingHours,
             PlaceSource source, String osmUrl, Instant osmSyncedAt, boolean communityEdited,

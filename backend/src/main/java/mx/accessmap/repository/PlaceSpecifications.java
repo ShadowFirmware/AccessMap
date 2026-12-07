@@ -2,7 +2,6 @@ package mx.accessmap.repository;
 
 import jakarta.persistence.criteria.Predicate;
 import mx.accessmap.model.AccessLevel;
-import mx.accessmap.model.Category;
 import mx.accessmap.model.Features;
 import mx.accessmap.model.Place;
 import org.springframework.data.jpa.domain.Specification;
@@ -19,7 +18,7 @@ public final class PlaceSpecifications {
     /**
      * @param bbox área visible del mapa [sur, oeste, norte, este] o {@code null} para no limitar
      */
-    public static Specification<Place> filter(String query, Category category,
+    public static Specification<Place> filter(String query, String category,
                                               Collection<AccessLevel> levels, Collection<String> features,
                                               double[] bbox) {
         return (root, cq, cb) -> {
@@ -36,7 +35,7 @@ public final class PlaceSpecifications {
                         cb.like(cb.lower(root.get("name")), like),
                         cb.like(cb.lower(root.get("address")), like)));
             }
-            if (category != null) {
+            if (category != null && !category.isBlank()) {
                 predicates.add(cb.equal(root.get("category"), category));
             }
             if (levels != null && !levels.isEmpty()) {

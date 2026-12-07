@@ -294,4 +294,49 @@ class ApiIntegrationTests {
         mvc.perform(get("/api/admin/users/" + modId).header("Authorization", superAdmin))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void superAdminManagesCategoriesCatalog() throws Exception {
+        String user = register("Usuario", "usuario@test.mx");
+        String superAdmin = login("admin@test.mx", "admin-pruebas");
+
+        // Lectura pública con las 12 categorías base y cuántos lugares tiene cada una
+        mvc.perform(get("/api/categories"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(12)))
+                .andExpect(jsonPath("$[?(@.code=='CAFE')].builtIn").value(true));
+
+        String mercado = "{\"code\":\"MERCADO\",\"label\":\"Mercado\",\"icon\":\"🧺\",\"active\":true}";
+        mvc.perform(post("/api/admin/categories").header("Authorization", user)
+                        .contentType(MediaType.APPLICATION_JSON).content(mercado))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/admin/categories").header("Authorization", superAdmin)
+                        .contentType(MediaType.APPLICATION_JSON).content(mercado))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/admin/categories").header("Authorization", superAdmin)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"con espacio\",\"label\":\"x\",\"icon\":\"x\",\"active\":true}"))
+                .andExpect(status().isBadRequest());
+
+        // Se puede usar en un lugar nuevo; con un lugar asignado ya no se puede eliminar
+        String place = "{\"name\":\"Mercado Adolfo López Mateos\",\"category\":\"%s\",\"lat\":18.92,\"lng\":-99.23,\"features\":{}}";
+        mvc.perform(post("/api/places").header("Authorization", user).contentType(MediaType.APPLICATION_JSON)
+                        .content(place.formatted("MERCADO")))
+                .andExpect(status().isCreated());
+        mvc.perform(delete("/api/admin/categories/MERCADO").header("Authorization", superAdmin))
+                .andExpect(status().isConflict());
+
+        // Desactivada: ya no se ofrece para lugares nuevos
+        mvc.perform(put("/api/admin/categories/MERCADO").header("Authorization", superAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"label\":\"Mercado público\",\"icon\":\"🧺\",\"active\":false}"))
+                .andExpect(jsonPath("$.label").value("Mercado público"))
+                .andExpect(jsonPath("$.places").value(1));
+        mvc.perform(post("/api/places").header("Authorization", user).contentType(MediaType.APPLICATION_JSON)
+                        .content(place.formatted("MERCADO")))
+                .andExpect(status().isBadRequest());
+
+        // Las categorías base no se eliminan
+        mvc.perform(delete("/api/admin/categories/CAFE").header("Authorization", superAdmin))
+                .andExpect(status().isConflict());
+    }
 }

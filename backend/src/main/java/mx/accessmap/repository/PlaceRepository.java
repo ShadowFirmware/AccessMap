@@ -21,6 +21,11 @@ public interface PlaceRepository extends JpaRepository<Place, Long>, JpaSpecific
 
     long countByLevelNot(AccessLevel level);
 
+    long countByCategory(String category);
+
+    @Query("select p.category, count(p) from Place p group by p.category")
+    List<Object[]> countGroupedByCategory();
+
     @Query("select p.level, count(p) from Place p group by p.level")
     List<Object[]> countGroupedByLevel();
 }
