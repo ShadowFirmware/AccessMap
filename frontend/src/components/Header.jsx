@@ -15,7 +15,7 @@ export function Logo() {
 }
 
 export default function Header() {
-  const { user, isAdmin, logout } = useAuth();
+  const { user, isAdmin, isSuperAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [openReports, setOpenReports] = useState(0);
@@ -37,6 +37,7 @@ export default function Header() {
           Reportes {openReports > 0 && <span className="badge" aria-label={`${openReports} abiertos`}>{openReports}</span>}
         </NavLink>
         <NavLink to="/acerca" className="nav-btn hide-sm">Acerca de</NavLink>
+        {isSuperAdmin && <NavLink to="/admin" className="nav-btn">Administración</NavLink>}
         <button type="button" className="nav-btn nav-primary" onClick={() => navigate('/?agregar=1')}>
           + Agregar lugar
         </button>
@@ -44,7 +45,7 @@ export default function Header() {
           <div className="user-menu">
             <span className="avatar" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
             <span className="user-name hide-sm">
-              {user.name}{isAdmin && <small className="role-tag">admin</small>}
+              {user.name}{isAdmin && <small className="role-tag">{isSuperAdmin ? 'superadmin' : 'moderador'}</small>}
             </span>
             <button type="button" className="nav-btn" onClick={logout}>Salir</button>
           </div>

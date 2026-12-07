@@ -64,6 +64,18 @@ export const api = {
 
   stats: () => http.get('/stats').then((r) => r.data),
 
+  // Catálogo de categorías (lectura pública; administración solo SUPERADMIN)
+  listCategories: () => http.get('/categories').then((r) => r.data),
+  createCategory: (data) => http.post('/admin/categories', data).then((r) => r.data),
+  updateCategory: (code, data) => http.put(`/admin/categories/${code}`, data).then((r) => r.data),
+  deleteCategory: (code) => http.delete(`/admin/categories/${code}`),
+
+  // Catálogo de usuarios (solo SUPERADMIN)
+  listUsers: (params) => http.get('/admin/users', { params }).then((r) => r.data),
+  createUser: (data) => http.post('/admin/users', data).then((r) => r.data),
+  updateUser: (id, data) => http.put(`/admin/users/${id}`, data).then((r) => r.data),
+  deleteUser: (id) => http.delete(`/admin/users/${id}`),
+
   // OpenStreetMap
   importOsm: (bounds) => http.post('/admin/osm/import', bounds, { timeout: 240000 }).then((r) => r.data),
   reverseGeocode: (lat, lng) => http.get('/geo/reverse', { params: { lat, lng } }).then((r) => r.data.address),

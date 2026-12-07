@@ -1,4 +1,5 @@
-import { CATEGORIES, FEATURES, LEVEL_ORDER, LEVELS } from '../constants.js';
+import { FEATURES, LEVEL_ORDER, LEVELS } from '../constants.js';
+import { useCategories } from '../context/CategoriesContext.jsx';
 
 function toggle(set, key) {
   const next = new Set(set);
@@ -7,6 +8,7 @@ function toggle(set, key) {
 }
 
 export default function Filters({ filters, onChange }) {
+  const { categories } = useCategories();
   const active = filters.features.size + filters.levels.size + (filters.category ? 1 : 0);
 
   return (
@@ -42,7 +44,7 @@ export default function Filters({ filters, onChange }) {
         <span>Categoría</span>
         <select value={filters.category} onChange={(e) => onChange({ ...filters, category: e.target.value })}>
           <option value="">Todas las categorías</option>
-          {Object.entries(CATEGORIES).map(([k, c]) => <option key={k} value={k}>{c.icon} {c.label}</option>)}
+          {Object.entries(categories).map(([k, c]) => <option key={k} value={k}>{c.icon} {c.label}</option>)}
         </select>
       </label>
 

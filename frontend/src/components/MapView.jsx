@@ -1,17 +1,18 @@
 import { useMemo } from 'react';
 import L from 'leaflet';
 import { CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMapEvents, ZoomControl } from 'react-leaflet';
-import { CATEGORIES, LEVELS, MAP_CENTER, MAP_ZOOM } from '../constants.js';
+import { LEVELS, MAP_CENTER, MAP_ZOOM } from '../constants.js';
+import { useCategories } from '../context/CategoriesContext.jsx';
 
 const iconCache = new Map();
-function pinIcon(category, level, selected) {
-  const key = `${category}|${level}|${selected}`;
+function pinIcon(icon, level, selected) {
+  const key = `${icon}|${level}|${selected}`;
   if (!iconCache.has(key)) {
     const size = selected ? 46 : 36;
     const lvl = LEVELS[level];
     iconCache.set(key, L.divIcon({
       className: 'pin-wrap',
-      html: `<div class="pin lvl-${lvl.css}${selected ? ' selected' : ''}"><span class="pin-icon">${CATEGORIES[category]?.icon ?? '📍'}</span><span class="pin-mark">${lvl.mark}</span></div>`,
+      html: `<div class="pin lvl-${lvl.css}${selected ? ' selected' : ''}"><span class="pin-icon">${icon ?? '📍'}</span><span class="pin-mark">${lvl.mark}</span></div>`,
       iconSize: [size, size],
       iconAnchor: [size / 2, size / 2],
     }));
@@ -37,13 +38,14 @@ export default function MapView({
   places, selectedId, onSelect, onMapReady, addMode, pendingLatLng, userPos,
   onMapClick, onMove, onLocated, onLocateError,
 }) {
+  const { categories } = useCategories();
   const markers = useMemo(() => places.map((p) => {
     const selected = p.id === selectedId;
     return (
       <Marker
         key={p.id}
         position={[p.lat, p.lng]}
-        icon={pinIcon(p.category, p.level, selected)}
+        icon={pinIcon(categories[p.category]?.icon, p.level, selected)}
         title={`${p.name} — ${LEVELS[p.level].label}`}
         alt={p.name}
         riseOnHover
@@ -51,7 +53,7 @@ export default function MapView({
         eventHandlers={{ click: () => onSelect(p.id) }}
       />
     );
-  }), [places, selectedId, onSelect]);
+  }), [places, selectedId, onSelect, categories]);
 
   return (
     <div className={`map-wrap${addMode ? ' add-mode' : ''}`}>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CATEGORIES, FEATURES, LEVELS, computeLevel, countAvailable } from '../constants.js';
+import { FEATURES, LEVELS, computeLevel, countAvailable } from '../constants.js';
+import { useCategories } from '../context/CategoriesContext.jsx';
 import { api, errorMessage } from '../api/client.js';
 import Modal from './Modal.jsx';
 
@@ -10,6 +11,9 @@ const emptyFeatures = () => Object.fromEntries(Object.keys(FEATURES).map((k) => 
  * onSubmit(payload) debe devolver una promesa.
  */
 export default function PlaceFormModal({ mode, latlng, place, onSubmit, onClose }) {
+  const { categories } = useCategories();
+  // Solo categorías activas, más la que ya tenía el lugar aunque se haya desactivado.
+  const options = Object.entries(categories).filter(([k, c]) => c.active || k === place?.category);
   const [form, setForm] = useState(() => ({
     name: place?.name ?? '',
     category: place?.category ?? 'RESTAURANTE',
@@ -87,7 +91,7 @@ export default function PlaceFormModal({ mode, latlng, place, onSubmit, onClose 
         <label className="field">
           <span>Categoría *</span>
           <select value={form.category} onChange={(e) => set('category', e.target.value)} required>
-            {Object.entries(CATEGORIES).map(([k, c]) => <option key={k} value={k}>{c.icon} {c.label}</option>)}
+            {options.map(([k, c]) => <option key={k} value={k}>{c.icon} {c.label}</option>)}
           </select>
         </label>
 

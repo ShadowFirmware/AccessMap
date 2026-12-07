@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { CATEGORIES, FEATURES, LEVELS, REPORT_TYPES, countAvailable } from '../constants.js';
+import { FEATURES, LEVELS, REPORT_TYPES, countAvailable } from '../constants.js';
+import { useCategories } from '../context/CategoriesContext.jsx';
 import { fmtDate, fmtDist } from '../utils.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { StarInput, Stars } from './Stars.jsx';
@@ -65,7 +66,8 @@ export default function PlaceDetail({
   }, [place.id, myReview?.id]);
 
   const lvl = LEVELS[place.level];
-  const cat = CATEGORIES[place.category];
+  const { categories } = useCategories();
+  const cat = categories[place.category];
   const features = place.features ?? {};
 
   async function run(fn) {
