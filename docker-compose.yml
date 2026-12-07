@@ -1,0 +1,40 @@
+# AccessMap — despliegue en el EC2 (un stack por entorno: test o prod).
+#
+#   docker compose --env-file .env -p accessmap-test up -d --build
+#
+# Ningún contenedor publica puertos en el host: se conectan a la red compartida "proxy-net",
+# donde el proxy inverso (nginx) y MySQL de la carpeta infra/ los alcanzan por nombre.
+name: accessmap-${APP_ENV:-test}
+
+services:
+  api:
+    build:
+      context: ./backend
+    image: accessmap-api:${APP_ENV:-test}
+    container_name: accessmap-api-${APP_ENV:-test}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      JAVA_OPTS: ${JAVA_OPTS:--Xms128m -Xmx384m -XX:+UseSerialGC}
+    networks:
+      - proxy-net
+
+  front:
+    build:
+      context: ./frontend
+      args:
+        VITE_BASE_PATH: ${FRONT_BASE_PATH:-/}
+        VITE_API_URL: ${API_BASE_PATH:-/api}
+    image: accessmap-front:${APP_ENV:-test}
+    container_name: accessmap-front-${APP_ENV:-test}
+    restart: unless-stopped
+    depends_on:
+      - api
+    networks:
+      - proxy-net
+
+networks:
+  proxy-net:
+    external: true
+    name: proxy-net

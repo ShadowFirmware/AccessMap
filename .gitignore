@@ -13,3 +13,8 @@ frontend/.env.local
 .vscode/
 *.iml
 .DS_Store
+
+# Variables de entorno: nunca se suben. En el servidor viven como credenciales de Jenkins.
+.env
+infra/.env
+infra/certbot/
