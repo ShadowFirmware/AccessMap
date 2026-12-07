@@ -1,0 +1,140 @@
+# Proxy inverso único para los 3 proyectos (una sola configuración HTTPS).
+# La imagen de nginx sustituye ${DOMAIN} al arrancar; las variables propias de nginx ($host, $1…) no se tocan.
+#
+# Cada proyecto tiene frontend y API, en test y prod:
+#   https://${DOMAIN}/<proyecto>/        -> <proyecto>-front-<entorno>:80
+#   https://${DOMAIN}/<proyecto>-api/    -> <proyecto>-api-<entorno>:8080/api/
+# Los nombres de contenedor los fija el docker-compose.yml de cada proyecto (container_name).
+# Se usa "set $upstream" + resolver de Docker para que nginx arranque aunque algún proyecto aún no esté desplegado.
+
+# ---------- HTTP: validación de Let's Encrypt y redirección a HTTPS ----------
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# ---------- HTTPS ----------
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    client_max_body_size 10m;
+
+    # DNS interno de Docker: resuelve los nombres de contenedor en cada petición.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    # Encabezados para todas las apps (se heredan en cada location).
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_read_timeout 300s;   # la importación de OSM del administrador puede tardar
+
+    # Página de inicio con enlaces a los proyectos
+    location = / {
+        root /usr/share/nginx/html;
+        try_files /index.html =404;
+    }
+
+    # =====================================================================
+    # Proyecto 1: AccessMap
+    # =====================================================================
+    # ---- prod ----
+    location = /accessmap { return 301 /accessmap/; }
+    location /accessmap/ {
+        set $upstream accessmap-front-prod;
+        rewrite ^/accessmap/(.*)$ /$1 break;
+        proxy_pass http://$upstream:80;
+    }
+    location /accessmap-api/ {
+        set $upstream accessmap-api-prod;
+        rewrite ^/accessmap-api/(.*)$ /api/$1 break;
+        proxy_pass http://$upstream:8080;
+    }
+    # ---- test ----
+    location = /accessmap-test { return 301 /accessmap-test/; }
+    location /accessmap-test/ {
+        set $upstream accessmap-front-test;
+        rewrite ^/accessmap-test/(.*)$ /$1 break;
+        proxy_pass http://$upstream:80;
+    }
+    location /accessmap-test-api/ {
+        set $upstream accessmap-api-test;
+        rewrite ^/accessmap-test-api/(.*)$ /api/$1 break;
+        proxy_pass http://$upstream:8080;
+    }
+
+    # =====================================================================
+    # Proyecto 2 (renombra "proyecto2" por el nombre del proyecto y ajusta el puerto de su API)
+    # =====================================================================
+    location = /proyecto2 { return 301 /proyecto2/; }
+    location /proyecto2/ {
+        set $upstream proyecto2-front-prod;
+        rewrite ^/proyecto2/(.*)$ /$1 break;
+        proxy_pass http://$upstream:80;
+    }
+    location /proyecto2-api/ {
+        set $upstream proyecto2-api-prod;
+        rewrite ^/proyecto2-api/(.*)$ /api/$1 break;
+        proxy_pass http://$upstream:8080;
+    }
+    location = /proyecto2-test { return 301 /proyecto2-test/; }
+    location /proyecto2-test/ {
+        set $upstream proyecto2-front-test;
+        rewrite ^/proyecto2-test/(.*)$ /$1 break;
+        proxy_pass http://$upstream:80;
+    }
+    location /proyecto2-test-api/ {
+        set $upstream proyecto2-api-test;
+        rewrite ^/proyecto2-test-api/(.*)$ /api/$1 break;
+        proxy_pass http://$upstream:8080;
+    }
+
+    # =====================================================================
+    # Proyecto 3 (renombra "proyecto3" por el nombre del proyecto y ajusta el puerto de su API)
+    # =====================================================================
+    location = /proyecto3 { return 301 /proyecto3/; }
+    location /proyecto3/ {
+        set $upstream proyecto3-front-prod;
+        rewrite ^/proyecto3/(.*)$ /$1 break;
+        proxy_pass http://$upstream:80;
+    }
+    location /proyecto3-api/ {
+        set $upstream proyecto3-api-prod;
+        rewrite ^/proyecto3-api/(.*)$ /api/$1 break;
+        proxy_pass http://$upstream:8080;
+    }
+    location = /proyecto3-test { return 301 /proyecto3-test/; }
+    location /proyecto3-test/ {
+        set $upstream proyecto3-front-test;
+        rewrite ^/proyecto3-test/(.*)$ /$1 break;
+        proxy_pass http://$upstream:80;
+    }
+    location /proyecto3-test-api/ {
+        set $upstream proyecto3-api-test;
+        rewrite ^/proyecto3-test-api/(.*)$ /api/$1 break;
+        proxy_pass http://$upstream:8080;
+    }
+}
