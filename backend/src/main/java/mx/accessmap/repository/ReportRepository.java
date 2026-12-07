@@ -19,6 +19,13 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
 
     long countByStatus(ReportStatus status);
 
+    @EntityGraph(attributePaths = {"place", "user", "resolvedBy"})
+    List<Report> findByUserIdOrderByCreatedAtDesc(Long userId);
+
+    long countByUserId(Long userId);
+
+    long countByUserIdAndStatus(Long userId, ReportStatus status);
+
     /** Filas: [placeId, reportes con el estado indicado]. */
     @Query("select r.place.id, count(r) from Report r where r.status = :status group by r.place.id")
     List<Object[]> countByPlaceAndStatus(@Param("status") ReportStatus status);

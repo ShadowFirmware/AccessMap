@@ -302,4 +302,43 @@ class ApiIntegrationTests {
         mvc.perform(delete("/api/admin/categories/CAFE").header("Authorization", superAdmin))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    void eachUserHasOwnProfile() throws Exception {
+        String ana = register("Ana", "ana@test.mx");
+        String beto = register("Beto", "beto@test.mx");
+        long id = idOf("Paraíso del Café");
+
+        mvc.perform(get("/api/profile")).andExpect(status().isUnauthorized());
+
+        mvc.perform(post("/api/places/" + id + "/reviews").header("Authorization", ana)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"rating\":5,\"comment\":\"Muy amable\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(post("/api/places/" + id + "/reports").header("Authorization", ana)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"type\":\"OBSTACULO\"}"))
+                .andExpect(status().isCreated());
+
+        // Ana ve su actividad; Beto no ve la de Ana
+        mvc.perform(get("/api/profile").header("Authorization", ana))
+                .andExpect(jsonPath("$.email").value("ana@test.mx"))
+                .andExpect(jsonPath("$.role").value("USER"))
+                .andExpect(jsonPath("$.reviews").value(1))
+                .andExpect(jsonPath("$.openReports").value(1));
+        mvc.perform(get("/api/profile/reviews").header("Authorization", ana))
+                .andExpect(jsonPath("$[0].placeName").value("El Paraíso del Café"));
+        mvc.perform(get("/api/profile/reports").header("Authorization", beto))
+                .andExpect(jsonPath("$", hasSize(0)));
+
+        // Cambiar nombre y contraseña
+        mvc.perform(put("/api/profile").header("Authorization", ana)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Ana López\"}"))
+                .andExpect(jsonPath("$.name").value("Ana López"));
+        mvc.perform(put("/api/profile/password").header("Authorization", ana)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"currentPassword\":\"mal\",\"newPassword\":\"nueva123\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(put("/api/profile/password").header("Authorization", ana)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"currentPassword\":\"secreto1\",\"newPassword\":\"nueva123\"}"))
+                .andExpect(status().isNoContent());
+        login("ana@test.mx", "nueva123");
+    }
 }
