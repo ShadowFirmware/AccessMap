@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useInstallPrompt } from '../pwa.js';
 
 export function Logo() {
   return (
@@ -19,6 +20,7 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const [openReports, setOpenReports] = useState(0);
+  const install = useInstallPrompt();
 
   // Contador de reportes abiertos (se actualiza al navegar).
   useEffect(() => {
@@ -37,6 +39,7 @@ export default function Header() {
           Reportes {openReports > 0 && <span className="badge" aria-label={`${openReports} abiertos`}>{openReports}</span>}
         </NavLink>
         <NavLink to="/acerca" className="nav-btn hide-sm">Acerca de</NavLink>
+        {install && <button type="button" className="nav-btn" onClick={install}>Instalar app</button>}
         {isSuperAdmin && <NavLink to="/admin" className="nav-btn">Administración</NavLink>}
         <button type="button" className="nav-btn nav-primary" onClick={() => navigate('/?agregar=1')}>
           + Agregar lugar

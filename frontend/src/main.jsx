@@ -7,6 +7,9 @@ import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { CategoriesProvider } from './context/CategoriesContext.jsx';
+import { registerServiceWorker } from './pwa.js';
+
+registerServiceWorker();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

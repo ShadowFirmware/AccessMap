@@ -12,7 +12,8 @@ export function AuthProvider({ children }) {
     if (!tokenStore.get()) return;
     api.me()
       .then(setUser)
-      .catch(() => tokenStore.clear())
+      // Solo se cierra la sesión si el servidor rechaza el token; sin conexión se conserva.
+      .catch((err) => { if (err.response?.status === 401) tokenStore.clear(); })
       .finally(() => setLoading(false));
   }, []);
 
