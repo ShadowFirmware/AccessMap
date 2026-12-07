@@ -7,10 +7,12 @@ import Modal from './Modal.jsx';
 const emptyFeatures = () => Object.fromEntries(Object.keys(FEATURES).map((k) => [k, null]));
 
 /**
- * Formulario para crear (mode="create", con latlng) o editar (mode="edit", con place) un lugar.
+ * Formulario para crear (mode="create") o editar (mode="edit", con place) un lugar.
+ * La ubicación se elige en el mapa: "Obtener del mapa" llama a onPickLocation(); mientras tanto el formulario
+ * se oculta (hidden) sin perder lo escrito, y al volver recibe el punto en latlng.
  * onSubmit(payload) debe devolver una promesa.
  */
-export default function PlaceFormModal({ mode, latlng, place, onSubmit, onClose }) {
+export default function PlaceFormModal({ mode, latlng, place, hidden, onPickLocation, onSubmit, onClose }) {
   const { categories } = useCategories();
   // Solo categorías activas, más la que ya tenía el lugar aunque se haya desactivado.
   const options = Object.entries(categories).filter(([k, c]) => c.active || k === place?.category);
@@ -34,25 +36,27 @@ export default function PlaceFormModal({ mode, latlng, place, onSubmit, onClose 
   // El nivel no se elige: se calcula con las instalaciones marcadas (igual que en el servidor).
   const level = computeLevel(form.features);
   const available = countAvailable(form.features);
-  const pos = place ? { lat: place.lat, lng: place.lng } : latlng;
+  // Punto elegido en el mapa; si no se ha elegido, el que ya tenía el lugar (al editar).
+  const pos = latlng ?? (place ? { lat: place.lat, lng: place.lng } : null);
 
-  async function fillAddress() {
-    setLocating(true);
-    try {
-      const address = await api.reverseGeocode(pos.lat, pos.lng);
-      if (address) set('address', address);
-    } catch { /* sin conexión con Nominatim: la persona puede escribirla */ }
-    setLocating(false);
-  }
-
-  // Al agregar un lugar nuevo, propone la dirección del punto elegido en el mapa.
+  // Al elegir un punto en el mapa, propone su dirección (la persona la puede corregir).
   useEffect(() => {
-    if (mode === 'create' && !form.address) fillAddress();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!latlng) return;
+    let cancelled = false;
+    setLocating(true);
+    api.reverseGeocode(latlng.lat, latlng.lng)
+      .then((address) => { if (!cancelled && address) set('address', address); })
+      .catch(() => { /* sin conexión con Nominatim: la persona puede escribirla */ })
+      .finally(() => { if (!cancelled) setLocating(false); });
+    return () => { cancelled = true; };
+  }, [latlng]);
 
   async function submit(e) {
     e.preventDefault();
+    if (!pos) {
+      setError('Elige la ubicación del lugar con “Obtener del mapa”, junto a Dirección.');
+      return;
+    }
     setSaving(true);
     setError(null);
     setFieldErrors({});
@@ -76,8 +80,11 @@ export default function PlaceFormModal({ mode, latlng, place, onSubmit, onClose 
     }
   }
 
+  // Mientras se elige el punto en el mapa: el diálogo se cierra, pero el estado del formulario se conserva.
+  if (hidden) return null;
+
   return (
-    <Modal title={mode === 'edit' ? 'Actualizar información' : 'Agregar un lugar'} onClose={onClose}>
+    <Modal title={mode === 'edit' ? 'Editar lugar' : 'Agregar un lugar'} onClose={onClose}>
       <form onSubmit={submit} id="place-form" noValidate={false}>
         {error && <p className="error-box" role="alert">{error}</p>}
 
@@ -98,10 +105,11 @@ export default function PlaceFormModal({ mode, latlng, place, onSubmit, onClose 
         <label className="field">
           <span>
             Dirección{' '}
-            <button type="button" className="text-btn small" onClick={fillAddress} disabled={locating}>
+            <button type="button" className="text-btn small" onClick={onPickLocation} disabled={locating}>
               {locating ? 'Buscando…' : 'Obtener del mapa'}
             </button>
           </span>
+          {!pos && <small className="muted">Usa “Obtener del mapa” para marcar dónde está el lugar.</small>}
           <input value={form.address} onChange={(e) => set('address', e.target.value)} maxLength={150}
                  placeholder="Calle, número, colonia" />
         </label>
@@ -154,7 +162,7 @@ export default function PlaceFormModal({ mode, latlng, place, onSubmit, onClose 
         </details>
 
         <p className="hint">
-          Ubicación: {pos.lat.toFixed(5)}, {pos.lng.toFixed(5)}
+          Ubicación: {pos ? `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}` : 'sin elegir'}
           {place?.source === 'OSM' && <> · Tus cambios se guardan en AccessMap. Para mejorar el mapa para todo el mundo, también puedes <a href={place.osmUrl} target="_blank" rel="noopener noreferrer">editarlo en OpenStreetMap</a>.</>}
         </p>
 

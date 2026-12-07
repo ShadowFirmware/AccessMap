@@ -30,8 +30,8 @@ export default function MapPage() {
   const [map, setMap] = useState(null);
   const [view, setView] = useState(null); // { bbox, zoom, center } del área visible
   const [userPos, setUserPos] = useState(null);
-  const [addMode, setAddMode] = useState(false);
-  const [form, setForm] = useState(null); // { mode: 'create', latlng } | { mode: 'edit' }
+  const [picking, setPicking] = useState(false); // eligiendo en el mapa la ubicación del formulario abierto
+  const [form, setForm] = useState(null); // { mode: 'create' | 'edit', latlng? } (latlng: punto elegido en el mapa)
   const [importing, setImporting] = useState(false);
   const [pending, setPending] = useState(0); // zonas que el servidor aún está trayendo de OpenStreetMap
   const [unavailable, setUnavailable] = useState(0); // zonas que OpenStreetMap no pudo entregar (se reintentan)
@@ -148,7 +148,7 @@ export default function MapPage() {
     if (!searchParams.get('agregar') || authLoading) return;
     if (!user) { requireLogin('Inicia sesión como administrador para agregar un lugar.', '/?agregar=1'); return; }
     setSearchParams({}, { replace: true });
-    if (isAdmin) setAddMode(true);
+    if (isAdmin) startAdd();
     else toast('Solo el administrador puede agregar lugares. Si falta uno, avísale con un reporte.');
   }, [searchParams, user, isAdmin, authLoading, requireLogin, setSearchParams, toast]);
 
@@ -162,20 +162,28 @@ export default function MapPage() {
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-      if (addMode) setAddMode(false);
+      if (picking) setPicking(false);
       else if (selectedId) navigate('/');
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [addMode, selectedId, navigate]);
+  }, [picking, selectedId, navigate]);
 
   /* ----- Acciones ----- */
   const select = useCallback((pid) => navigate(`/lugar/${pid}`), [navigate]);
 
+  // Abre el formulario de alta sin ubicación; se elige después con "Obtener del mapa".
   function startAdd() {
     if (!isAdmin) return;
     if (selectedId) navigate('/');
-    setAddMode(true);
+    setPicking(false);
+    setForm({ mode: 'create', latlng: null });
+  }
+
+  /** Pone en el formulario el punto elegido en el mapa y lo vuelve a mostrar. */
+  function pickLocation(latlng) {
+    setForm((f) => (f ? { ...f, latlng: { lat: latlng.lat, lng: latlng.lng } } : f));
+    setPicking(false);
   }
 
   async function savePlace(payload) {
@@ -188,7 +196,6 @@ export default function MapPage() {
       const created = await api.createPlace(payload);
       toast('Lugar agregado.');
       setForm(null);
-      setAddMode(false);
       reload();
       navigate(`/lugar/${created.id}`);
     }
@@ -238,10 +245,10 @@ export default function MapPage() {
         selectedId={selectedId}
         onSelect={select}
         onMapReady={setMap}
-        addMode={addMode}
-        pendingLatLng={form?.mode === 'create' ? form.latlng : null}
+        addMode={picking}
+        pendingLatLng={form?.latlng ?? null}
         userPos={userPos}
-        onMapClick={(latlng) => addMode && setForm({ mode: 'create', latlng })}
+        onMapClick={(latlng) => picking && pickLocation(latlng)}
         onMove={updateView}
         onLocated={(latlng) => setUserPos({ lat: latlng.lat, lng: latlng.lng })}
         onLocateError={() => toast('No se pudo obtener tu ubicación.')}
@@ -331,14 +338,14 @@ export default function MapPage() {
         ))}
       </div>
 
-      {addMode && !form && (
+      {/* "Obtener del mapa" en el formulario: se oculta el formulario y se elige el punto */}
+      {picking && form && (
         <div className="add-banner" role="status">
           <span>Haz clic en el mapa donde está el lugar.</span>
-          <button type="button" className="btn btn-small"
-                  onClick={() => { const c = map.getCenter(); setForm({ mode: 'create', latlng: { lat: c.lat, lng: c.lng } }); }}>
+          <button type="button" className="btn btn-small" onClick={() => pickLocation(map.getCenter())}>
             Usar centro del mapa
           </button>
-          <button type="button" className="btn btn-small btn-ghost" onClick={() => setAddMode(false)}>Cancelar</button>
+          <button type="button" className="btn btn-small btn-ghost" onClick={() => setPicking(false)}>Cancelar</button>
         </div>
       )}
 
@@ -347,8 +354,10 @@ export default function MapPage() {
           mode={form.mode}
           latlng={form.latlng}
           place={form.mode === 'edit' ? detail : null}
+          hidden={picking}
+          onPickLocation={() => setPicking(true)}
           onSubmit={savePlace}
-          onClose={() => setForm(null)}
+          onClose={() => { setForm(null); setPicking(false); }}
         />
       )}
     </main>
