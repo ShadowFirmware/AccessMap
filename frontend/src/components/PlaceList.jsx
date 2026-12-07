@@ -24,8 +24,8 @@ export default function PlaceList({ places, total, origin, loading, error, tooFa
       </p>
       {sorted.length === 0 ? (
         <p className="empty">
-          No hay lugares que cumplan con los filtros{where}. Prueba quitar alguno, mover el mapa o{' '}
-          <button type="button" className="text-btn" onClick={onAdd}>agrega un lugar nuevo</button>.
+          No hay lugares que cumplan con los filtros{where}. Prueba quitar alguno o mover el mapa
+          {onAdd ? <>, o <button type="button" className="text-btn" onClick={onAdd}>agrega un lugar nuevo</button>.</> : '.'}
         </p>
       ) : (
         <ul className="results">

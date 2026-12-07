@@ -1,31 +1,27 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, errorMessage } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCategories } from '../context/CategoriesContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { LEVELS } from '../constants.js';
 import Modal from '../components/Modal.jsx';
 
-export const ROLES = {
-  USER: { label: 'Usuario', desc: 'Agrega y edita lugares, deja reseñas y reportes.' },
-  ADMIN: { label: 'Moderador', desc: 'Además elimina lugares y reseñas, resuelve reportes e importa de OpenStreetMap.' },
-  SUPERADMIN: { label: 'Superadministrador', desc: 'Además administra usuarios y categorías.' },
-};
+const TABS = [['lugares', 'Lugares'], ['categorias', 'Categorías']];
+const PAGE = 50;
 
-const TABS = [['usuarios', 'Usuarios'], ['categorias', 'Categorías']];
-
-/** Panel del superadministrador: catálogos de usuarios y de categorías. */
+/** Vista del administrador (SUPERADMIN): catálogos de lugares y de categorías. */
 export default function AdminPage() {
-  const { user, loading, isSuperAdmin } = useAuth();
+  const { user, loading, isAdmin } = useAuth();
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'categorias' ? 'categorias' : 'usuarios';
+  const tab = params.get('tab') === 'categorias' ? 'categorias' : 'lugares';
 
   if (loading) return <main className="page" id="contenido"><p className="muted center">Cargando…</p></main>;
-  if (!user) return <Navigate to="/login" replace state={{ from: '/admin', reason: 'Inicia sesión como superadministrador.' }} />;
-  if (!isSuperAdmin) {
+  if (!user) return <Navigate to="/login" replace state={{ from: '/admin', reason: 'Inicia sesión como administrador.' }} />;
+  if (!isAdmin) {
     return (
       <main className="page" id="contenido">
-        <div className="page-card"><h1>Sin permiso</h1><p className="muted">Esta sección es solo para el superadministrador.</p></div>
+        <div className="page-card"><h1>Sin permiso</h1><p className="muted">Esta sección es solo para el administrador.</p></div>
       </main>
     );
   }
@@ -43,155 +39,95 @@ export default function AdminPage() {
             </button>
           ))}
         </div>
-        {tab === 'usuarios' ? <UsersCatalog currentId={user.id} /> : <CategoriesCatalog />}
+        {tab === 'lugares' ? <PlacesCatalog /> : <CategoriesCatalog />}
       </div>
     </main>
   );
 }
 
-/* ---------------- Usuarios ---------------- */
+/* ---------------- Lugares ---------------- */
 
-function UsersCatalog({ currentId }) {
+/**
+ * Catálogo de lugares: búsqueda en toda la base, edición y baja.
+ * El alta y la edición se hacen sobre el mapa (para ubicar el punto): "Nuevo lugar" abre /?agregar=1
+ * y "Editar" abre la ficha con el formulario (/lugar/:id?editar=1).
+ */
+function PlacesCatalog() {
   const toast = useToast();
-  const [users, setUsers] = useState(null);
-  const [error, setError] = useState(null);
+  const navigate = useNavigate();
+  const { categories } = useCategories();
   const [q, setQ] = useState('');
-  const [role, setRole] = useState('');
-  const [editing, setEditing] = useState(null); // null | 'new' | usuario
+  const [category, setCategory] = useState('');
+  const [limit, setLimit] = useState(PAGE);
+  const [data, setData] = useState(null); // { places, total }
+  const [error, setError] = useState(null);
+  const [version, setVersion] = useState(0);
 
-  const load = useCallback(() => {
-    api.listUsers({ q: q || undefined, role: role || undefined })
-      .then((u) => { setUsers(u); setError(null); })
-      .catch((e) => setError(errorMessage(e)));
-  }, [q, role]);
+  useEffect(() => { setLimit(PAGE); }, [q, category]);
 
   useEffect(() => {
-    const t = setTimeout(load, 250); // espera a que termine de escribir
+    const t = setTimeout(() => {
+      api.searchPlaces({ q, category }, {}, limit)
+        .then((r) => { setData(r); setError(null); })
+        .catch((e) => setError(errorMessage(e)));
+    }, 250); // espera a que termine de escribir
     return () => clearTimeout(t);
-  }, [load]);
+  }, [q, category, limit, version]);
 
-  async function remove(u) {
-    if (!window.confirm(`¿Eliminar la cuenta de ${u.name}? Se borran sus reseñas y reportes; los lugares que agregó se conservan.`)) return;
+  async function remove(p) {
+    if (!window.confirm(`¿Eliminar "${p.name}" con todas sus reseñas y reportes?`)) return;
     try {
-      await api.deleteUser(u.id);
-      toast('Cuenta eliminada.');
-      load();
-    } catch (e) { toast(errorMessage(e)); }
-  }
-
-  async function toggleActive(u) {
-    try {
-      await api.updateUser(u.id, { name: u.name, email: u.email, role: u.role, active: !u.active });
-      toast(u.active ? 'Cuenta desactivada.' : 'Cuenta activada.');
-      load();
+      await api.deletePlace(p.id);
+      toast('Lugar eliminado.');
+      setVersion((v) => v + 1);
     } catch (e) { toast(errorMessage(e)); }
   }
 
   return (
-    <section aria-label="Usuarios">
+    <section aria-label="Lugares">
       <div className="admin-toolbar">
-        <input type="search" placeholder="Buscar por nombre o correo" value={q} onChange={(e) => setQ(e.target.value)}
-               aria-label="Buscar usuarios" />
-        <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Filtrar por rol">
-          <option value="">Todos los roles</option>
-          {Object.entries(ROLES).map(([k, r]) => <option key={k} value={k}>{r.label}</option>)}
+        <input type="search" placeholder="Buscar por nombre o dirección" value={q} onChange={(e) => setQ(e.target.value)}
+               aria-label="Buscar lugares" />
+        <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filtrar por categoría">
+          <option value="">Todas las categorías</option>
+          {Object.entries(categories).map(([k, c]) => <option key={k} value={k}>{c.icon} {c.label}</option>)}
         </select>
-        <button type="button" className="btn btn-small" onClick={() => setEditing('new')}>+ Nuevo usuario</button>
+        <button type="button" className="btn btn-small" onClick={() => navigate('/?agregar=1')}>+ Nuevo lugar</button>
       </div>
 
       {error && <p className="error-box" role="alert">{error}</p>}
-      {!users && !error && <p className="muted">Cargando…</p>}
-      {users && (users.length ? (
-        <div className="table-wrap">
-          <table className="admin-table">
-            <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th><span className="sr-only">Acciones</span></th></tr></thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id} className={u.active ? '' : 'inactive'}>
-                  <td>{u.name}{u.id === currentId && <small className="muted"> (tú)</small>}</td>
-                  <td>{u.email}</td>
-                  <td><span className={`role-pill role-${u.role.toLowerCase()}`}>{ROLES[u.role]?.label ?? u.role}</span></td>
-                  <td>{u.active ? 'Activa' : 'Desactivada'}</td>
-                  <td className="row-actions">
-                    <button type="button" className="text-btn" onClick={() => setEditing(u)}>Editar</button>
-                    {u.id !== currentId && (
-                      <>
-                        <button type="button" className="text-btn" onClick={() => toggleActive(u)}>
-                          {u.active ? 'Desactivar' : 'Activar'}
-                        </button>
-                        <button type="button" className="text-btn danger" onClick={() => remove(u)}>Eliminar</button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : <p className="muted">No hay usuarios que coincidan.</p>)}
-
-      {editing && (
-        <UserForm user={editing === 'new' ? null : editing} self={editing !== 'new' && editing.id === currentId}
-                  onClose={() => setEditing(null)}
-                  onSaved={(msg) => { toast(msg); setEditing(null); load(); }} />
-      )}
+      {!data && !error && <p className="muted">Cargando…</p>}
+      {data && (data.places.length ? (
+        <>
+          <p className="muted small">
+            {data.total.toLocaleString('es-MX')} lugares{data.total > data.places.length && `, se muestran ${data.places.length}`}.
+            Para agregar uno, se marca su ubicación en el mapa.
+          </p>
+          <div className="table-wrap">
+            <table className="admin-table">
+              <thead><tr><th>Lugar</th><th>Categoría</th><th>Accesibilidad</th><th>Dirección</th><th><span className="sr-only">Acciones</span></th></tr></thead>
+              <tbody>
+                {data.places.map((p) => (
+                  <tr key={p.id}>
+                    <td><Link to={`/lugar/${p.id}`}>{p.name}</Link></td>
+                    <td>{categories[p.category]?.icon} {categories[p.category]?.label ?? p.category}</td>
+                    <td><span className={`lvl-text lvl-${LEVELS[p.level].css}`}>{LEVELS[p.level].short}</span></td>
+                    <td className="muted">{p.address || '—'}</td>
+                    <td className="row-actions">
+                      <button type="button" className="text-btn" onClick={() => navigate(`/lugar/${p.id}?editar=1`)}>Editar</button>
+                      <button type="button" className="text-btn danger" onClick={() => remove(p)}>Eliminar</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {data.total > data.places.length && limit < 1000 && (
+            <p className="center"><button type="button" className="btn btn-ghost btn-small" onClick={() => setLimit((l) => l + PAGE)}>Mostrar más</button></p>
+          )}
+        </>
+      ) : <p className="muted">No hay lugares que coincidan.</p>)}
     </section>
-  );
-}
-
-function UserForm({ user, self, onClose, onSaved }) {
-  const [form, setForm] = useState({
-    name: user?.name ?? '', email: user?.email ?? '', password: '', role: user?.role ?? 'USER', active: user?.active ?? true,
-  });
-  const [error, setError] = useState(null);
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [saving, setSaving] = useState(false);
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
-
-  async function submit(e) {
-    e.preventDefault();
-    setSaving(true);
-    setError(null);
-    setFieldErrors({});
-    try {
-      if (user) await api.updateUser(user.id, form);
-      else await api.createUser(form);
-      onSaved(user ? 'Usuario actualizado.' : 'Usuario creado.');
-    } catch (err) {
-      setError(errorMessage(err));
-      setFieldErrors(err.response?.data?.errors ?? {});
-      setSaving(false);
-    }
-  }
-
-  return (
-    <Modal title={user ? 'Editar usuario' : 'Nuevo usuario'} onClose={onClose}>
-      <form onSubmit={submit}>
-        {error && <p className="error-box" role="alert">{error}</p>}
-        <TextField label="Nombre *" value={form.name} onChange={(v) => set('name', v)} error={fieldErrors.name} maxLength={80} required autoFocus />
-        <TextField label="Correo electrónico *" type="email" value={form.email} onChange={(v) => set('email', v)}
-                   error={fieldErrors.email} maxLength={120} required />
-        <TextField label={user ? 'Nueva contraseña (déjala vacía para no cambiarla)' : 'Contraseña *'} type="password"
-                   value={form.password} onChange={(v) => set('password', v)} error={fieldErrors.password}
-                   minLength={6} maxLength={72} required={!user} autoComplete="new-password" />
-        <label className="field">
-          <span>Rol *</span>
-          <select value={form.role} onChange={(e) => set('role', e.target.value)} disabled={self}>
-            {Object.entries(ROLES).map(([k, r]) => <option key={k} value={k}>{r.label}</option>)}
-          </select>
-          <small className="muted">{ROLES[form.role].desc}</small>
-        </label>
-        {user && !self && (
-          <label className="check-row">
-            <input type="checkbox" checked={form.active} onChange={(e) => set('active', e.target.checked)} /> Cuenta activa
-          </label>
-        )}
-        <div className="form-row">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="btn" disabled={saving}>{saving ? 'Guardando…' : 'Guardar'}</button>
-        </div>
-      </form>
-    </Modal>
   );
 }
 

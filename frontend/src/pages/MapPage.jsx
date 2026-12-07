@@ -143,12 +143,21 @@ export default function MapPage() {
     navigate('/login', { state: { from, reason } });
   }, [navigate, location.pathname]);
 
+  // Alta de lugares: solo el administrador (botón del encabezado o "Nuevo lugar" del panel de administración).
   useEffect(() => {
     if (!searchParams.get('agregar') || authLoading) return;
-    if (!user) { requireLogin('Inicia sesión para agregar un lugar.', '/?agregar=1'); return; }
-    setAddMode(true);
+    if (!user) { requireLogin('Inicia sesión como administrador para agregar un lugar.', '/?agregar=1'); return; }
     setSearchParams({}, { replace: true });
-  }, [searchParams, user, authLoading, requireLogin, setSearchParams]);
+    if (isAdmin) setAddMode(true);
+    else toast('Solo el administrador puede agregar lugares. Si falta uno, avísale con un reporte.');
+  }, [searchParams, user, isAdmin, authLoading, requireLogin, setSearchParams, toast]);
+
+  // ?editar=1 abre el formulario de edición (desde el catálogo de lugares del panel de administración).
+  useEffect(() => {
+    if (!searchParams.get('editar') || !detail || detail.id !== selectedId || authLoading) return;
+    setSearchParams({}, { replace: true });
+    if (isAdmin) setForm({ mode: 'edit' });
+  }, [searchParams, detail, selectedId, isAdmin, authLoading, setSearchParams]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -164,7 +173,7 @@ export default function MapPage() {
   const select = useCallback((pid) => navigate(`/lugar/${pid}`), [navigate]);
 
   function startAdd() {
-    if (!user) return requireLogin('Inicia sesión para agregar un lugar.', '/?agregar=1');
+    if (!isAdmin) return;
     if (selectedId) navigate('/');
     setAddMode(true);
   }
@@ -172,12 +181,12 @@ export default function MapPage() {
   async function savePlace(payload) {
     if (form.mode === 'edit') {
       await api.updatePlace(detail.id, payload);
-      toast('Información actualizada. ¡Gracias!');
+      toast('Lugar actualizado.');
       setForm(null);
       reload();
     } else {
       const created = await api.createPlace(payload);
-      toast('¡Lugar agregado! Gracias por contribuir.');
+      toast('Lugar agregado.');
       setForm(null);
       setAddMode(false);
       reload();
@@ -298,7 +307,7 @@ export default function MapPage() {
               )}
               <Filters filters={filters} onChange={setFilters} />
               <PlaceList places={places} total={total} origin={origin} loading={loading} error={error}
-                         tooFar={tooFar} searching={!!filters.q} onSelect={select} onAdd={startAdd} />
+                         tooFar={tooFar} searching={!!filters.q} onSelect={select} onAdd={isAdmin ? startAdd : null} />
               {isAdmin && (
                 <div className="admin-box">
                   <strong>Administración</strong>

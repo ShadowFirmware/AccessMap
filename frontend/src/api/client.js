@@ -70,11 +70,12 @@ export const api = {
   updateCategory: (code, data) => http.put(`/admin/categories/${code}`, data).then((r) => r.data),
   deleteCategory: (code) => http.delete(`/admin/categories/${code}`),
 
-  // Catálogo de usuarios (solo SUPERADMIN)
-  listUsers: (params) => http.get('/admin/users', { params }).then((r) => r.data),
-  createUser: (data) => http.post('/admin/users', data).then((r) => r.data),
-  updateUser: (id, data) => http.put(`/admin/users/${id}`, data).then((r) => r.data),
-  deleteUser: (id) => http.delete(`/admin/users/${id}`),
+  // Perfil del usuario que inició sesión
+  getProfile: () => http.get('/profile').then((r) => r.data),
+  updateProfile: (data) => http.put('/profile', data).then((r) => r.data),
+  changePassword: (currentPassword, newPassword) => http.put('/profile/password', { currentPassword, newPassword }),
+  myReviews: () => http.get('/profile/reviews').then((r) => r.data),
+  myReports: () => http.get('/profile/reports').then((r) => r.data),
 
   // OpenStreetMap
   importOsm: (bounds) => http.post('/admin/osm/import', bounds, { timeout: 240000 }).then((r) => r.data),

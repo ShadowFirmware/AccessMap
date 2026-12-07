@@ -381,9 +381,6 @@ dialog::backdrop { background: rgba(20, 24, 28, .45); }
 .admin-table .cat-icon { font-size: 20px; width: 40px; }
 .row-actions { white-space: nowrap; text-align: right !important; }
 .row-actions .text-btn + .text-btn { margin-left: 12px; }
-.role-pill { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 9px; background: var(--gray-bg); }
-.role-pill.role-admin { background: var(--amber-bg); color: var(--amber); }
-.role-pill.role-superadmin { background: var(--green-bg); color: var(--green); }
 .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 14px; }
 
 /* ---------- PWA: aviso sin conexión ---------- */

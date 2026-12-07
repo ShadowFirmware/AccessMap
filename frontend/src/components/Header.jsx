@@ -16,7 +16,7 @@ export function Logo() {
 }
 
 export default function Header() {
-  const { user, isAdmin, isSuperAdmin, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [openReports, setOpenReports] = useState(0);
@@ -40,17 +40,24 @@ export default function Header() {
         </NavLink>
         <NavLink to="/acerca" className="nav-btn hide-sm">Acerca de</NavLink>
         {install && <button type="button" className="nav-btn" onClick={install}>Instalar app</button>}
-        {isSuperAdmin && <NavLink to="/admin" className="nav-btn">Administración</NavLink>}
-        <button type="button" className="nav-btn nav-primary" onClick={() => navigate('/?agregar=1')}>
-          + Agregar lugar
-        </button>
+        {/* Vista del administrador: catálogos y alta de lugares */}
+        {isAdmin && (
+          <>
+            <NavLink to="/admin" className="nav-btn">Administración</NavLink>
+            <button type="button" className="nav-btn nav-primary" onClick={() => navigate('/?agregar=1')}>
+              + Agregar lugar
+            </button>
+          </>
+        )}
         {user ? (
           <div className="user-menu">
-            <span className="avatar" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
-            <span className="user-name hide-sm">
-              {user.name}{isAdmin && <small className="role-tag">{isSuperAdmin ? 'superadmin' : 'moderador'}</small>}
-            </span>
-            <button type="button" className="nav-btn" onClick={logout}>Salir</button>
+            <NavLink to="/perfil" className="profile-link" aria-label={`Mi perfil (${user.name})`}>
+              <span className="avatar" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
+              <span className="user-name hide-sm">
+                {user.name}{isAdmin && <small className="role-tag">admin</small>}
+              </span>
+            </NavLink>
+            <button type="button" className="nav-btn" onClick={() => { logout(); navigate('/'); }}>Salir</button>
           </div>
         ) : (
           <NavLink to="/login" state={{ from: location.pathname + location.search }} className="nav-btn">Iniciar sesión</NavLink>

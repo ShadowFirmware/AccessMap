@@ -26,9 +26,10 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user,
     loading,
-    // Jerarquía: SUPERADMIN incluye los permisos de ADMIN (moderador).
-    isAdmin: user?.role === 'ADMIN' || user?.role === 'SUPERADMIN',
-    isSuperAdmin: user?.role === 'SUPERADMIN',
+    // Administrador (SUPERADMIN): catálogos de lugares y categorías.
+    isAdmin: user?.role === 'SUPERADMIN',
+    // Para reflejar en el encabezado los cambios hechos desde el perfil.
+    updateUser: (changes) => setUser((u) => (u ? { ...u, ...changes } : u)),
     login: (email, password) => api.login(email, password).then(handleAuth),
     register: (name, email, password) => api.register(name, email, password).then(handleAuth),
     logout: () => { tokenStore.clear(); setUser(null); },

@@ -83,8 +83,9 @@ export default function PlaceDetail({
     } catch { /* cancelado por el usuario */ }
   }
 
-  function openReport() {
+  function openReport(type) {
     if (!user) return requireLogin('Inicia sesión para reportar un problema.');
+    if (typeof type === 'string') setReportType(type);
     setShowReport(true);
     setTimeout(() => reportFormRef.current?.querySelector('select')?.focus(), 0);
   }
@@ -119,12 +120,19 @@ export default function PlaceDetail({
       </div>
 
       {place.level === 'DESCONOCIDO' && (
-        <p className="info-box help-box">
-          ¿Conoces este lugar? <button type="button" className="text-btn"
-            onClick={() => (user ? onEdit() : requireLogin('Inicia sesión para agregar la información de accesibilidad.'))}>
-            Agrega su información de accesibilidad
-          </button> y ayuda a otras personas.
-        </p>
+        isAdmin ? (
+          <p className="info-box help-box">
+            Este lugar aún no tiene datos.{' '}
+            <button type="button" className="text-btn" onClick={onEdit}>Agrega su información de accesibilidad</button>.
+          </p>
+        ) : (
+          <p className="info-box help-box">
+            ¿Conoces este lugar?{' '}
+            <button type="button" className="text-btn" onClick={() => openReport('INFO_INCORRECTA')}>
+              Cuéntale al administrador cómo es su accesibilidad
+            </button> y ayuda a otras personas.
+          </p>
+        )
       )}
 
       {place.openReports > 0 && (
@@ -161,15 +169,13 @@ export default function PlaceDetail({
           </a>
         </li>
         <li><button type="button" className="link-btn" onClick={share}><span aria-hidden="true">🔗</span> Compartir</button></li>
-        <li>
-          <button type="button" className="link-btn"
-                  onClick={() => (user ? onEdit() : requireLogin('Inicia sesión para actualizar la información.'))}>
-            <span aria-hidden="true">✏️</span> Actualizar información
-          </button>
-        </li>
         <li><button type="button" className="link-btn" onClick={openReport}><span aria-hidden="true">⚑</span> Reportar un problema</button></li>
+        {/* Catálogo de lugares: solo el administrador edita o elimina */}
         {isAdmin && (
-          <li><button type="button" className="link-btn danger" onClick={onDelete}><span aria-hidden="true">🗑️</span> Eliminar lugar</button></li>
+          <>
+            <li><button type="button" className="link-btn" onClick={onEdit}><span aria-hidden="true">✏️</span> Editar lugar</button></li>
+            <li><button type="button" className="link-btn danger" onClick={onDelete}><span aria-hidden="true">🗑️</span> Eliminar lugar</button></li>
+          </>
         )}
       </ul>
 
