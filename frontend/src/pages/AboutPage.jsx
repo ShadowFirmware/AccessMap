@@ -14,7 +14,7 @@ export default function AboutPage() {
   return (
     <main className="page" id="contenido">
       <div className="page-card prose">
-        <h1>Acerca de AccessMap</h1>
+        <h1>Acerca de DeniedMap</h1>
         <p><strong>Problema:</strong> las personas con discapacidad no saben de antemano qué establecimientos cuentan con instalaciones accesibles.</p>
         <p><strong>Solución:</strong> un mapa colaborativo donde la comunidad registra rampas, elevadores, baños adaptados y otros servicios, deja reseñas y reporta problemas.</p>
 
@@ -67,7 +67,7 @@ export default function AboutPage() {
           <li><strong>Lugares de todo México:</strong> vienen de <a href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>,
             el mapa libre hecho por voluntarios. Los que ya tienen datos de accesibilidad (etiqueta <code>wheelchair</code>, baños adaptados, etc.)
             se cargan de todo el país; los demás se cargan la primera vez que alguien mira esa zona del mapa.</li>
-          <li><strong>Accesibilidad, reseñas y reportes:</strong> los aporta la comunidad de AccessMap. Cuando alguien actualiza un lugar,
+          <li><strong>Accesibilidad, reseñas y reportes:</strong> los aporta la comunidad de DeniedMap. Cuando alguien actualiza un lugar,
             su información se conserva aunque se vuelva a sincronizar con OpenStreetMap.</li>
           <li>Lugares nuevos que agregues aparecen marcados como “agregado por la comunidad”.</li>
         </ul>

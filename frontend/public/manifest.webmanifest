@@ -1,6 +1,6 @@
 {
-  "name": "AccessMap — Accesibilidad urbana",
-  "short_name": "AccessMap",
+  "name": "DeniedMap — Accesibilidad urbana",
+  "short_name": "DeniedMap",
   "description": "Mapa colaborativo de lugares accesibles: rampas, elevadores, baños adaptados y más.",
   "lang": "es-MX",
   "start_url": "./",
