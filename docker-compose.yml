@@ -1,40 +1,56 @@
-# AccessMap — despliegue en el EC2 (un stack por entorno: test o prod).
+# AccessMap en el servidor compartido del equipo (un stack por entorno: test o prod).
 #
-#   docker compose --env-file .env -p accessmap-test up -d --build
+#   docker compose --env-file .env.test up -d --build
 #
-# Ningún contenedor publica puertos en el host: se conectan a la red compartida "proxy-net",
-# donde el proxy inverso (nginx) y MySQL de la carpeta infra/ los alcanzan por nombre.
-name: accessmap-${APP_ENV:-test}
+# Convenciones del servidor (integrante B):
+#   - Proyecto Compose: accessmap (test) / accessmap-prod (prod)  -> COMPOSE_PROJECT_NAME
+#   - Contenedores: accessmap-servicios-<env> (API) y accessmap-cliente-<env> (front)
+#   - Puertos del host: test 8090 (API) / 8091 (front) · prod 8092 / 8093. Solo los usa el nginx
+#     compartido (host.docker.internal); el grupo de seguridad del EC2 no los abre a internet.
+#   - La API está en la red externa "integradora", donde MySQL responde como "mysql-host".
+name: ${COMPOSE_PROJECT_NAME}
 
 services:
-  api:
+  accessmap-back:
+    container_name: accessmap-servicios-${ENV_NAME}
     build:
       context: ./backend
-    image: accessmap-api:${APP_ENV:-test}
-    container_name: accessmap-api-${APP_ENV:-test}
     restart: unless-stopped
-    env_file: .env
     environment:
       SPRING_PROFILES_ACTIVE: mysql
+      PORT: 8080
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      SUPERADMIN_NAME: ${SUPERADMIN_NAME:-Administrador}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD}
+      OSM_IMPORT_ON_STARTUP: ${OSM_IMPORT_ON_STARTUP:-false}
+      OSM_AUTO_LOAD: ${OSM_AUTO_LOAD:-true}
       JAVA_OPTS: ${JAVA_OPTS:--Xms128m -Xmx384m -XX:+UseSerialGC}
+    ports:
+      - "${BACKEND_HOST_PORT}:8080"
     networks:
-      - proxy-net
+      - integradora
 
-  front:
+  accessmap-front:
+    container_name: accessmap-cliente-${ENV_NAME}
     build:
       context: ./frontend
       args:
-        VITE_BASE_PATH: ${FRONT_BASE_PATH:-/}
-        VITE_API_URL: ${API_BASE_PATH:-/api}
-    image: accessmap-front:${APP_ENV:-test}
-    container_name: accessmap-front-${APP_ENV:-test}
+        VITE_BASE_PATH: ${FRONT_BASE_PATH}
+        VITE_API_URL: ${FRONT_API_BASE}
     restart: unless-stopped
     depends_on:
-      - api
-    networks:
-      - proxy-net
+      - accessmap-back
+    ports:
+      - "${FRONTEND_HOST_PORT}:80"
 
 networks:
-  proxy-net:
+  integradora:
     external: true
-    name: proxy-net

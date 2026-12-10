@@ -18,3 +18,13 @@ frontend/.env.local
 .env
 infra/.env
 infra/certbot/
+# Variables por entorno (.env.test, .env.prod): solo en la máquina local y en Jenkins
+.env.*
+!.env.example
+
+# Llaves e instructivos internos del servidor compartido
+*.pem
+06-instrucciones-otros-proyectos.md
+
+# Caché de Vite
+frontend/.vite/

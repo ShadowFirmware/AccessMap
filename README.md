@@ -126,20 +126,20 @@ Abre http://localhost:5173. Vite redirige `/api` al backend en `localhost:8080`,
 
 ## Despliegue (Docker + Jenkins en AWS EC2)
 
-- **Entornos:** cada rama se publica detrás del proxy inverso compartido, con HTTPS y su propia base MySQL.
+- **Servidor:** AccessMap (integrante B) se despliega en el **servidor compartido** del equipo, que ya tiene nginx con HTTPS (Certbot), MySQL y Jenkins. El dominio es `ivan-utez.duckdns.org`.
 
   | Rama | URL | Base |
   |---|---|---|
-  | `test` | `https://<dominio>/accessmap-test/` (API en `/accessmap-test-api/`) | `accessmap_test` |
-  | `prod` | `https://<dominio>/accessmap/` (API en `/accessmap-api/`) | `accessmap_prod` |
+  | `test` | `https://ivan-utez.duckdns.org/accessmap-test/` (API en `/accessmap-test-api/`) | `accessmap_test` |
+  | `prod` | `https://ivan-utez.duckdns.org/accessmap/` (API en `/accessmap-api/`) | `accessmap_prod` |
 
 - **Flujo de ramas:** `main` (subida inicial) → `develop` → PR a `test` → PR a `prod`. El webhook de GitHub dispara el `Jenkinsfile`, que:
-  1. toma el `.env` de las credenciales de Jenkins,
-  2. construye las imágenes (las pruebas del backend corren dentro del build),
-  3. levanta el `docker-compose.yml` en la red `proxy-net`, sin puertos expuestos,
-  4. espera a que la API esté sana.
+  1. toma el `.env` de la credencial de Jenkins del entorno,
+  2. apaga solo los contenedores de AccessMap y borra sus imágenes,
+  3. construye (las pruebas del backend corren dentro del build),
+  4. levanta el `docker-compose.yml` y espera a que la API esté sana.
 - **Variables:** ver `.env.example`.
-- **Infraestructura del EC2:** proxy inverso, Certbot, MySQL y DuckDNS. Instrucciones paso a paso en [`infra/README.md`](infra/README.md).
+- **Paso a paso:** base de datos, credenciales de Jenkins y bloques de nginx en [`deploy/README.md`](deploy/README.md).
 
 ## API REST
 

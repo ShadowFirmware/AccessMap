@@ -1,5 +1,7 @@
 # Infraestructura del EC2 (compartida por los 3 proyectos)
 
+> **Nota:** el equipo despliega en un **servidor compartido** que ya tiene nginx, Certbot, MySQL y Jenkins (ver [`../deploy/README.md`](../deploy/README.md)). Esta carpeta es el modelo de esa infraestructura en Docker, para levantarla en un EC2 propio si hiciera falta.
+
 ```
 Dominio DuckDNS ─► EC2
                    ├─ 22   SSH

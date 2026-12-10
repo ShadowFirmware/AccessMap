@@ -31,6 +31,7 @@ app:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
   # Cuenta de superadministrador que se crea en el primer arranque (administra usuarios y categorías).
   superadmin:
+    name: ${SUPERADMIN_NAME:Administrador}
     email: ${SUPERADMIN_EMAIL:superadmin@accessmap.mx}
     password: ${SUPERADMIN_PASSWORD:cambiar-esta-contrasena}
   # Datos reales de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
