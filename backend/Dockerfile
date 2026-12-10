@@ -4,12 +4,14 @@ WORKDIR /app
 
 # Primero solo el pom: las dependencias quedan en caché mientras no cambie.
 COPY pom.xml .
+# El servidor compartido tiene poca RAM y sin swap: Maven y las pruebas corren en un solo JVM acotado.
+ENV MAVEN_OPTS="-Xmx400m -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
 RUN mvn -B -q dependency:go-offline
 
 COPY src ./src
 # Las pruebas corren aquí (H2 en memoria, sin internet). El pipeline falla si alguna no pasa.
 ARG SKIP_TESTS=false
-RUN mvn -B package -DskipTests=${SKIP_TESTS}
+RUN mvn -B package -DforkCount=0 -DskipTests=${SKIP_TESTS}
 
 # ---------- Etapa 2: imagen de ejecución ----------
 FROM eclipse-temurin:21-jre-alpine

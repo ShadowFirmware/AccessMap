@@ -70,7 +70,9 @@ pipeline {
             steps {
                 // El build del backend corre las pruebas (mvn package); si fallan, no se despliega.
                 withCredentials([file(credentialsId: "accessmap-${env.DEPLOY_ENV}-env", variable: 'ENV_FILE')]) {
-                    sh 'docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" build --no-cache'
+                    // Un servicio a la vez: el servidor compartido tiene poca memoria.
+                    sh 'docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" build --no-cache accessmap-back'
+                    sh 'docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" build --no-cache accessmap-front'
                 }
             }
         }
