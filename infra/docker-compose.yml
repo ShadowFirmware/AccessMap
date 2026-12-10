@@ -1,16 +1,15 @@
 # Infraestructura compartida del EC2 para los 3 proyectos del equipo.
 #
-#   Internet -> 80/443 -> nginx (proxy inverso + HTTPS) -> contenedores de cada proyecto (red proxy-net)
+#   Internet -> 80/443 -> nginx (un solo HTTPS) -> puertos que cada proyecto publica en el host
 #                         certbot -> renueva los certificados de Let's Encrypt
-#                         duckdns -> mantiene el dominio apuntando a la IP pública del EC2
-#   3306 -> mysql (único puerto de base de datos expuesto, como pide la rúbrica)
+#   3306 -> mysql (el grupo de seguridad solo lo abre a la IP del administrador)
 #
 # Primer arranque: ./scripts/init-letsencrypt.sh  (después basta con: docker compose up -d)
 name: infra
 
 services:
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.28-alpine
     container_name: nginx
     restart: unless-stopped
     ports:
@@ -18,6 +17,8 @@ services:
       - "443:443"
     environment:
       DOMAIN: ${DOMAIN}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       # La imagen oficial procesa *.template con envsubst y los deja en /etc/nginx/conf.d/
       - ./nginx/templates:/etc/nginx/templates:ro
@@ -25,9 +26,8 @@ services:
       - ./certbot/conf:/etc/letsencrypt:ro
       - ./certbot/www:/var/www/certbot:ro
     # Recarga la configuración cada 6 h para tomar los certificados renovados.
-    command: ["/bin/sh", "-c", "while :; do sleep 6h & wait $${!}; nginx -s reload; done & exec nginx -g 'daemon off;'"]
-    networks:
-      - proxy-net
+    # Pasa por /docker-entrypoint.sh: la imagen solo procesa las plantillas si el comando es "nginx".
+    command: ["/bin/sh", "-c", "while :; do sleep 6h & wait $${!}; nginx -s reload; done & exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
 
   certbot:
     image: certbot/certbot:latest
@@ -40,43 +40,32 @@ services:
     entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
 
   mysql:
-    image: mysql:8.0
-    container_name: mysql
+    image: mysql:8.4
+    container_name: mysql-db
     restart: unless-stopped
     ports:
       - "3306:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      # Bases que se crean en el primer arranque (test y prod de cada proyecto), separadas por espacios.
-      PROJECT_DATABASES: ${PROJECT_DATABASES}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD en .env}
+      # root solo entra desde dentro del contenedor, nunca por la red.
+      MYSQL_ROOT_HOST: localhost
       TZ: America/Mexico_City
-    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-name-resolve
+      - --local-infile=0
+      - --performance-schema=OFF
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./mysql/init:/docker-entrypoint-initdb.d:ro
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
     networks:
-      - proxy-net
-
-  duckdns:
-    image: lscr.io/linuxserver/duckdns:latest
-    container_name: duckdns
-    restart: unless-stopped
-    environment:
-      SUBDOMAINS: ${DUCKDNS_SUBDOMAIN}
-      TOKEN: ${DUCKDNS_TOKEN}
-      TZ: America/Mexico_City
-      LOG_FILE: "false"
+      integradora:
+        aliases: [mysql-host]
 
 volumes:
   mysql-data:
 
 networks:
-  proxy-net:
-    name: proxy-net
+  # La crea scripts/setup-ec2.sh con la subred 172.30.0.0/16: las cuentas de las apps solo entran desde ahí.
+  integradora:
+    external: true
