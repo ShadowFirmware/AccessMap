@@ -30,7 +30,7 @@ export default function AdminPage() {
     <main className="page" id="contenido">
       <div className="page-card wide">
         <h1>Administración</h1>
-        <p className="muted">Catálogos principales de AccessMap.</p>
+        <p className="muted">Catálogos principales de DeniedMap.</p>
         <div className="seg" role="tablist" aria-label="Catálogo">
           {TABS.map(([value, label]) => (
             <button key={value} type="button" role="tab" aria-selected={tab === value}

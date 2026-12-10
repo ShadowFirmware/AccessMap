@@ -29,10 +29,9 @@ export default function Header() {
 
   return (
     <header className="topbar">
-      <Link to="/" className="brand" aria-label="AccessMap, inicio">
+      <Link to="/" className="brand" aria-label="DeniedMap, inicio">
         <Logo />
-        <span className="brand-name">AccessMap</span>
-        <span className="tagline">Encuentra lugares accesibles en tu ciudad.</span>
+        <span className="brand-name">DeniedMap</span>
       </Link>
       <nav className="topnav" aria-label="Principal">
         <NavLink to="/reportes" className="nav-btn">

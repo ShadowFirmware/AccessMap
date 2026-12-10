@@ -163,7 +163,7 @@ export default function PlaceFormModal({ mode, latlng, place, hidden, onPickLoca
 
         <p className="hint">
           Ubicación: {pos ? `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}` : 'sin elegir'}
-          {place?.source === 'OSM' && <> · Tus cambios se guardan en AccessMap. Para mejorar el mapa para todo el mundo, también puedes <a href={place.osmUrl} target="_blank" rel="noopener noreferrer">editarlo en OpenStreetMap</a>.</>}
+          {place?.source === 'OSM' && <> · Tus cambios se guardan en DeniedMap. Para mejorar el mapa para todo el mundo, también puedes <a href={place.osmUrl} target="_blank" rel="noopener noreferrer">editarlo en OpenStreetMap</a>.</>}
         </p>
 
         <div className="dialog-actions">
