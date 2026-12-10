@@ -18,7 +18,8 @@ Ese servidor ya tiene la infraestructura: nginx con HTTPS (Certbot), MySQL 8 y J
 | Archivo | Para qué |
 |---|---|
 | `../docker-compose.yml` | API + front de un entorno; nombres y puertos salen del `.env` |
-| `../Jenkinsfile` | Despliega la rama `test` o `prod`: down → borra sus imágenes → build (con pruebas) → up → espera a que la API esté sana |
+| `../.github/workflows/imagenes.yml` | GitHub Actions: construye las imágenes (con pruebas) y las publica en GHCR |
+| `../Jenkinsfile` | Despliega la rama `test` o `prod`: descarga las imágenes del commit → down → up → espera a que la API esté sana → borra sus imágenes anteriores |
 | `../.env.example` | Plantilla de variables |
 | `nginx-accessmap.conf` | Bloques `location` que se agregan al nginx compartido |
 
@@ -40,12 +41,16 @@ AccessMap crea sus tablas al arrancar (Hibernate `ddl-auto: update`), así que n
 
 ## 2. Jenkins
 
-1. Credenciales **Secret file**:
-   - `accessmap-test-env`, con el `.env.test`.
-   - `accessmap-prod-env`, con el `.env.prod`.
-2. Job *Multibranch Pipeline* (o dos *Pipeline*, uno por rama):
-   - Repositorio `https://github.com/ShadowFirmware/AccessMap.git`.
-   - Jenkinsfile en la raíz.
+Las imágenes **no se construyen en el servidor**: con 1.9 GB de RAM y sin swap, compilar ahí agotaba la memoria y el sistema mataba a Jenkins. Las construye GitHub Actions (`.github/workflows/imagenes.yml`), que corre las pruebas y publica en GHCR (`ghcr.io/shadowfirmware/accessmap-back` y `accessmap-front-<env>`) con el commit como etiqueta. Jenkins espera esa imagen, la descarga y la levanta.
+
+1. Credenciales:
+   - `accessmap-test-env` (*Secret file*), con el `.env.test`.
+   - `accessmap-prod-env` (*Secret file*), con el `.env.prod`.
+   - `ghcr-accessmap` (*Username with password*): usuario de GitHub y un token clásico con `read:packages`.
+   - `github-accessmap` (*Username with password*): usuario de GitHub y token para clonar el repo.
+2. Dos jobs *Pipeline*: `accessmap-test` (rama `*/test`) y `accessmap-prod` (rama `*/prod`):
+   - *Pipeline script from SCM*, repositorio `https://github.com/ShadowFirmware/AccessMap.git`, credencial `github-accessmap`.
+   - Jenkinsfile en la raíz; disparador *GitHub hook trigger for GITScm polling*.
 3. Webhook en GitHub: `http://<servidor>:8080/github-webhook/`, evento *push*.
 
 ## 3. Nginx (procedimiento seguro)
