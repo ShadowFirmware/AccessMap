@@ -133,11 +133,13 @@ Abre http://localhost:5173. Vite redirige `/api` al backend en `localhost:8080`,
   | `test` | `https://pablo-utez.duckdns.org/accessmap-test/` (API en `/accessmap-test-api/`) | `accessmap_test` |
   | `prod` | `https://pablo-utez.duckdns.org/accessmap/` (API en `/accessmap-api/`) | `accessmap_prod` |
 
-- **Flujo de ramas:** `main` (subida inicial) → `develop` → PR a `test` → PR a `prod`. El webhook de GitHub dispara el `Jenkinsfile`, que:
-  1. toma el `.env` de la credencial de Jenkins del entorno,
-  2. apaga solo los contenedores de AccessMap y borra sus imágenes,
-  3. construye (las pruebas del backend corren dentro del build),
-  4. levanta el `docker-compose.yml` y espera a que la API esté sana.
+- **Flujo de ramas:** `main` (subida inicial) → `develop` → PR a `test` → PR a `prod`. En cada push a `test` o `prod`:
+  1. GitHub Actions (`.github/workflows/imagenes.yml`) construye las imágenes, corre las pruebas del backend dentro del build y las publica en GHCR con el commit como etiqueta.
+  2. El webhook de GitHub dispara el `Jenkinsfile`, que toma el `.env` de la credencial de Jenkins del entorno, espera y descarga las imágenes de ese commit,
+  3. apaga solo los contenedores de AccessMap, levanta el `docker-compose.yml` y espera a que la API esté sana,
+  4. borra solo las imágenes anteriores de AccessMap.
+
+  El servidor compartido (1.9 GB, sin swap) no compila nada: solo descarga y ejecuta.
 - **Variables:** ver `.env.example`.
 - **Paso a paso:** base de datos, credenciales de Jenkins y bloques de nginx en [`deploy/README.md`](deploy/README.md).
 

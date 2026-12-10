@@ -1,6 +1,8 @@
 # AccessMap en el servidor compartido del equipo (un stack por entorno: test o prod).
 #
-#   docker compose --env-file .env.test up -d --build
+#   Servidor (Jenkins): las imágenes las construye GitHub Actions y se descargan de GHCR:
+#     IMAGE_TAG=<commit> docker compose --env-file .env.test pull && ... up -d --no-build
+#   Local: docker compose --env-file .env.test up -d --build
 #
 # Convenciones del servidor (integrante B):
 #   - Proyecto Compose: accessmap (test) / accessmap-prod (prod)  -> COMPOSE_PROJECT_NAME
@@ -13,6 +15,7 @@ name: ${COMPOSE_PROJECT_NAME}
 services:
   accessmap-back:
     container_name: accessmap-servicios-${ENV_NAME}
+    image: ${IMAGE_REGISTRY:-ghcr.io/shadowfirmware}/accessmap-back:${IMAGE_TAG:-local}
     build:
       context: ./backend
     restart: unless-stopped
@@ -40,6 +43,7 @@ services:
 
   accessmap-front:
     container_name: accessmap-cliente-${ENV_NAME}
+    image: ${IMAGE_REGISTRY:-ghcr.io/shadowfirmware}/accessmap-front-${ENV_NAME}:${IMAGE_TAG:-local}
     build:
       context: ./frontend
       args:
