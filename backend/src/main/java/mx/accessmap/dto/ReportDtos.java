@@ -2,7 +2,6 @@ package mx.accessmap.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import mx.accessmap.model.Category;
 import mx.accessmap.model.Report;
 import mx.accessmap.model.ReportStatus;
 import mx.accessmap.model.ReportType;
@@ -18,7 +17,7 @@ public final class ReportDtos {
             @Size(max = 500) String description) {}
 
     public record ReportDto(
-            Long id, Long placeId, String placeName, Category placeCategory,
+            Long id, Long placeId, String placeName, String placeCategory,
             Long userId, String author, ReportType type, String description,
             ReportStatus status, Instant createdAt, Instant resolvedAt, String resolvedBy) {
 

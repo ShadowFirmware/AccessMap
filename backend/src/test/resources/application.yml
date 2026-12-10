@@ -14,7 +14,7 @@ app:
     expiration-hours: 1
   cors:
     allowed-origins: http://localhost:5173
-  admin:
+  superadmin:
     email: admin@test.mx
     password: admin-pruebas
   osm:

@@ -12,7 +12,8 @@ export function AuthProvider({ children }) {
     if (!tokenStore.get()) return;
     api.me()
       .then(setUser)
-      .catch(() => tokenStore.clear())
+      // Solo se cierra la sesión si el servidor rechaza el token; sin conexión se conserva.
+      .catch((err) => { if (err.response?.status === 401) tokenStore.clear(); })
       .finally(() => setLoading(false));
   }, []);
 
@@ -25,7 +26,10 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user,
     loading,
-    isAdmin: user?.role === 'ADMIN',
+    // Administrador (SUPERADMIN): catálogos de lugares y categorías.
+    isAdmin: user?.role === 'SUPERADMIN',
+    // Para reflejar en el encabezado los cambios hechos desde el perfil.
+    updateUser: (changes) => setUser((u) => (u ? { ...u, ...changes } : u)),
     login: (email, password) => api.login(email, password).then(handleAuth),
     register: (name, email, password) => api.register(name, email, password).then(handleAuth),
     logout: () => { tokenStore.clear(); setUser(null); },

@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { CATEGORIES } from '../constants.js';
+import { useCategories } from '../context/CategoriesContext.jsx';
 import { ReportItem } from '../components/PlaceDetail.jsx';
 
 const TABS = [['ABIERTO', 'Abiertos'], ['RESUELTO', 'Resueltos'], ['', 'Todos']];
 
 export default function ReportsPage() {
   const { user, isAdmin } = useAuth();
+  const { categories } = useCategories();
   const toast = useToast();
   const [status, setStatus] = useState('ABIERTO');
   const [reports, setReports] = useState(null);
@@ -56,7 +57,7 @@ export default function ReportsPage() {
                 report={r}
                 canResolve={user && (isAdmin || r.userId === user.id)}
                 onResolve={resolve}
-                placeLink={<Link to={`/lugar/${r.placeId}`} className="place-link">{CATEGORIES[r.placeCategory]?.icon} {r.placeName}</Link>}
+                placeLink={<Link to={`/lugar/${r.placeId}`} className="place-link">{categories[r.placeCategory]?.icon} {r.placeName}</Link>}
               />
             ))}
           </ul>

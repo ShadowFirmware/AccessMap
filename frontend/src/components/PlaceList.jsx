@@ -1,10 +1,12 @@
-import { CATEGORIES, FEATURES, LEVELS } from '../constants.js';
+import { FEATURES, LEVELS } from '../constants.js';
+import { useCategories } from '../context/CategoriesContext.jsx';
 import { distance, fmtDist } from '../utils.js';
 import { Stars } from './Stars.jsx';
 
 const MAX_LIST = 100;
 
 export default function PlaceList({ places, total, origin, loading, error, tooFar, searching, onSelect, onAdd }) {
+  const { categories } = useCategories();
   if (error) return <p className="error-box" role="alert">{error}</p>;
   if (tooFar) return <p className="info-box">Acerca el mapa para ver los lugares de la zona, o busca uno por nombre.</p>;
   if (loading) return <p className="muted">Cargando lugares…</p>;
@@ -22,8 +24,8 @@ export default function PlaceList({ places, total, origin, loading, error, tooFa
       </p>
       {sorted.length === 0 ? (
         <p className="empty">
-          No hay lugares que cumplan con los filtros{where}. Prueba quitar alguno, mover el mapa o{' '}
-          <button type="button" className="text-btn" onClick={onAdd}>agrega un lugar nuevo</button>.
+          No hay lugares que cumplan con los filtros{where}. Prueba quitar alguno o mover el mapa
+          {onAdd ? <>, o <button type="button" className="text-btn" onClick={onAdd}>agrega un lugar nuevo</button>.</> : '.'}
         </p>
       ) : (
         <ul className="results">
@@ -33,12 +35,12 @@ export default function PlaceList({ places, total, origin, loading, error, tooFa
             return (
               <li key={p.id}>
                 <button type="button" className="result" onClick={() => onSelect(p.id)}>
-                  <span className={`result-pin lvl-${lvl.css}`} aria-hidden="true">{CATEGORIES[p.category]?.icon}</span>
+                  <span className={`result-pin lvl-${lvl.css}`} aria-hidden="true">{categories[p.category]?.icon}</span>
                   <span className="result-main">
                     <span className="result-name">{p.name}</span>
                     <span className="result-meta">
                       <span className={`lvl-text lvl-${lvl.css}`}>{lvl.short}</span>
-                      {' · '}{CATEGORIES[p.category]?.label}{' · '}{fmtDist(distance(origin, p))}
+                      {' · '}{categories[p.category]?.label}{' · '}{fmtDist(distance(origin, p))}
                     </span>
                     {feats.length > 0 && (
                       <span className="result-feats">

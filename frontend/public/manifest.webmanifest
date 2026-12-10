@@ -1,0 +1,17 @@
+{
+  "name": "AccessMap — Accesibilidad urbana",
+  "short_name": "AccessMap",
+  "description": "Mapa colaborativo de lugares accesibles: rampas, elevadores, baños adaptados y más.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f7f9",
+  "theme_color": "#1b7f3b",
+  "categories": ["navigation", "travel", "utilities"],
+  "icons": [
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

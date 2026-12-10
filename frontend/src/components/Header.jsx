@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useInstallPrompt } from '../pwa.js';
 
 export function Logo() {
   return (
@@ -19,6 +20,7 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const [openReports, setOpenReports] = useState(0);
+  const install = useInstallPrompt();
 
   // Contador de reportes abiertos (se actualiza al navegar).
   useEffect(() => {
@@ -37,16 +39,25 @@ export default function Header() {
           Reportes {openReports > 0 && <span className="badge" aria-label={`${openReports} abiertos`}>{openReports}</span>}
         </NavLink>
         <NavLink to="/acerca" className="nav-btn hide-sm">Acerca de</NavLink>
-        <button type="button" className="nav-btn nav-primary" onClick={() => navigate('/?agregar=1')}>
-          + Agregar lugar
-        </button>
+        {install && <button type="button" className="nav-btn" onClick={install}>Instalar app</button>}
+        {/* Vista del administrador: catálogos y alta de lugares */}
+        {isAdmin && (
+          <>
+            <NavLink to="/admin" className="nav-btn">Administración</NavLink>
+            <button type="button" className="nav-btn nav-primary" onClick={() => navigate('/?agregar=1')}>
+              + Agregar lugar
+            </button>
+          </>
+        )}
         {user ? (
           <div className="user-menu">
-            <span className="avatar" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
-            <span className="user-name hide-sm">
-              {user.name}{isAdmin && <small className="role-tag">admin</small>}
-            </span>
-            <button type="button" className="nav-btn" onClick={logout}>Salir</button>
+            <NavLink to="/perfil" className="profile-link" aria-label={`Mi perfil (${user.name})`}>
+              <span className="avatar" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
+              <span className="user-name hide-sm">
+                {user.name}{isAdmin && <small className="role-tag">admin</small>}
+              </span>
+            </NavLink>
+            <button type="button" className="nav-btn" onClick={() => { logout(); navigate('/'); }}>Salir</button>
           </div>
         ) : (
           <NavLink to="/login" state={{ from: location.pathname + location.search }} className="nav-btn">Iniciar sesión</NavLink>

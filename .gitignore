@@ -13,3 +13,18 @@ frontend/.env.local
 .vscode/
 *.iml
 .DS_Store
+
+# Variables de entorno: nunca se suben. En el servidor viven como credenciales de Jenkins.
+.env
+infra/.env
+infra/certbot/
+# Variables por entorno (.env.test, .env.prod): solo en la máquina local y en Jenkins
+.env.*
+!.env.example
+
+# Llaves e instructivos internos del servidor compartido
+*.pem
+06-instrucciones-otros-proyectos.md
+
+# Caché de Vite
+frontend/.vite/

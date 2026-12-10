@@ -11,7 +11,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Crea la cuenta de administrador la primera vez que arranca la aplicación.
+ * Crea la cuenta de superadministrador la primera vez que arranca la aplicación.
+ * Si la cuenta ya existe como usuario normal, la promueve.
  * Los lugares reales se importan de OpenStreetMap (ver {@code OsmImportService});
  * no se cargan lugares, usuarios, reseñas ni reportes inventados.
  */
@@ -26,24 +27,34 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository users;
     private final PasswordEncoder encoder;
 
-    @Value("${app.admin.email}")
-    private String adminEmail;
+    @Value("${app.superadmin.email}")
+    private String email;
 
-    @Value("${app.admin.password}")
-    private String adminPassword;
+    @Value("${app.superadmin.password}")
+    private String password;
 
-    @Value("${app.admin.name:Administrador}")
-    private String adminName;
+    @Value("${app.superadmin.name:Superadministrador}")
+    private String name;
 
     @Override
     public void run(String... args) {
-        if (users.existsByEmailIgnoreCase(adminEmail)) return;
-        users.save(new User(adminName, adminEmail.trim().toLowerCase(), encoder.encode(adminPassword), Role.ADMIN));
-        if (DEV_PASSWORD.equals(adminPassword)) {
-            log.warn("Se creó el administrador {} con la contraseña de desarrollo. " +
-                    "Define ADMIN_PASSWORD (y ADMIN_EMAIL) antes de usar la app en serio.", adminEmail);
+        String normalized = email.trim().toLowerCase();
+        var existing = users.findByEmailIgnoreCase(normalized);
+        if (existing.isPresent()) {
+            User u = existing.get();
+            if (u.getRole() != Role.SUPERADMIN) {
+                u.setRole(Role.SUPERADMIN);
+                users.save(u);
+                log.info("La cuenta {} ahora es superadministrador", normalized);
+            }
+            return;
+        }
+        users.save(new User(name, normalized, encoder.encode(password), Role.SUPERADMIN));
+        if (DEV_PASSWORD.equals(password)) {
+            log.warn("Se creó el superadministrador {} con la contraseña de desarrollo. " +
+                    "Define SUPERADMIN_PASSWORD (y SUPERADMIN_EMAIL) antes de usar la app en serio.", normalized);
         } else {
-            log.info("Cuenta de administrador creada: {}", adminEmail);
+            log.info("Cuenta de superadministrador creada: {}", normalized);
         }
     }
 }

@@ -362,3 +362,42 @@ dialog::backdrop { background: rgba(20, 24, 28, .45); }
 .level-rules strong { color: var(--c); }
 .warn-hint { background: #8a5a00; max-width: min(90vw, 460px); white-space: normal; text-align: center; }
 .geo-kind { font-size: 11px; font-weight: 600; color: var(--muted); background: #eef1f4; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+
+/* ---------- Administración (superadministrador) ---------- */
+.page-card.wide { max-width: 1040px; }
+.admin-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.admin-toolbar input, .admin-toolbar select {
+  padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 14px;
+}
+.admin-toolbar input[type="search"] { flex: 1; min-width: 200px; }
+.admin-toolbar .btn { margin-left: auto; }
+.admin-toolbar .grow { flex: 1; margin: 0; }
+.table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin-table th, .admin-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.admin-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.admin-table tr.inactive td { color: var(--gray); }
+.admin-table code { font-size: 12px; background: var(--gray-bg); padding: 1px 5px; border-radius: 4px; }
+.admin-table .cat-icon { font-size: 20px; width: 40px; }
+.row-actions { white-space: nowrap; text-align: right !important; }
+.row-actions .text-btn + .text-btn { margin-left: 12px; }
+.check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 14px; }
+
+/* ---------- PWA: aviso sin conexión ---------- */
+.offline-banner {
+  flex: none; background: var(--amber-bg); color: #5a3500; border-bottom: 1px solid var(--amber-fill);
+  padding: 7px 16px; font-size: 14px; font-weight: 600; text-align: center;
+}
+
+/* ---------- Perfil ---------- */
+.profile-link { display: flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; border-radius: 999px; padding: 2px 8px 2px 2px; }
+.profile-link:hover, .profile-link.active { background: var(--gray-bg); }
+.profile-head { display: flex; align-items: center; gap: 16px; }
+.profile-head h1 { margin: 0 0 2px; }
+.profile-head p { margin: 0; }
+.avatar-lg { width: 64px; height: 64px; font-size: 28px; flex: none; }
+.profile-stats { grid-template-columns: repeat(3, 1fr); }
+.account-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.account-forms .section-title { margin-top: 0; }
+.review-meta { display: flex; align-items: center; gap: 4px; }
+@media (max-width: 680px) { .account-forms { grid-template-columns: 1fr; } }
