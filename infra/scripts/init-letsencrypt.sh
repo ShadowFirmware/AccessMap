@@ -14,7 +14,7 @@ if [ ! -f .env ]; then
   exit 1
 fi
 set -a; . ./.env; set +a
-: "${DOMAIN:?Define DOMAIN en .env}" "${CERTBOT_EMAIL:?Define CERTBOT_EMAIL en .env}"
+: "${DOMAIN:?Define DOMAIN en .env}" 
 
 live="certbot/conf/live/$DOMAIN"
 mkdir -p certbot/conf certbot/www
@@ -25,26 +25,26 @@ if [ -f "$live/fullchain.pem" ] && [ ! -f "$live/.dummy" ]; then
   exit 0
 fi
 
-echo "### Parámetros TLS recomendados"
-docker compose run --rm --entrypoint "sh -c 'test -f /etc/letsencrypt/ssl-dhparams.pem || openssl dhparam -out /etc/letsencrypt/ssl-dhparams.pem 2048'" certbot
-
 echo "### Certificado temporal para $DOMAIN"
 mkdir -p "$live"
 docker compose run --rm --entrypoint "sh -c 'openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
   -keyout /etc/letsencrypt/live/$DOMAIN/privkey.pem -out /etc/letsencrypt/live/$DOMAIN/fullchain.pem \
   -subj /CN=localhost && touch /etc/letsencrypt/live/$DOMAIN/.dummy'" certbot
 
-echo "### Levantando nginx, MySQL y DuckDNS"
-docker compose up -d nginx mysql duckdns
+echo "### Levantando nginx y MySQL"
+docker compose up -d nginx mysql
 
 echo "### Borrando el certificado temporal"
 docker compose run --rm --entrypoint "sh -c 'rm -rf /etc/letsencrypt/live/$DOMAIN /etc/letsencrypt/archive/$DOMAIN /etc/letsencrypt/renewal/$DOMAIN.conf'" certbot
 
 echo "### Solicitando el certificado de Let's Encrypt"
+# Sin CERTBOT_EMAIL se registra sin correo
+correo="--register-unsafely-without-email"
+[ -n "${CERTBOT_EMAIL:-}" ] && correo="--email $CERTBOT_EMAIL --no-eff-email"
 staging=""
 [ "${STAGING:-0}" != "0" ] && staging="--staging"
 docker compose run --rm --entrypoint "certbot certonly --webroot -w /var/www/certbot $staging \
-  --email $CERTBOT_EMAIL --agree-tos --no-eff-email --rsa-key-size 4096 -d $DOMAIN --non-interactive" certbot
+  $correo --agree-tos --rsa-key-size 4096 -d $DOMAIN --non-interactive" certbot
 
 echo "### Recargando nginx y arrancando certbot (renovación automática)"
 docker compose exec nginx nginx -s reload

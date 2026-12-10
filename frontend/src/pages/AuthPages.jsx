@@ -68,7 +68,7 @@ export function RegisterPage() {
   const { register } = useAuth();
   const f = useAuthForm(
     (fd) => register(fd.get('name'), fd.get('email'), fd.get('password')),
-    (u) => `¡Bienvenido/a a AccessMap, ${u.name}!`,
+    (u) => `¡Bienvenido/a a DeniedMap, ${u.name}!`,
   );
 
   return (

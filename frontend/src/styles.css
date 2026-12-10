@@ -43,7 +43,6 @@ code { background: var(--gray-bg); padding: 1px 5px; border-radius: 4px; font-si
 .brand { display: flex; align-items: center; gap: 8px; min-width: 0; text-decoration: none; color: inherit; }
 .logo { width: 32px; height: 32px; flex: none; }
 .brand-name { font-weight: 800; font-size: 20px; letter-spacing: -.3px; }
-.tagline { color: var(--muted); margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topnav { display: flex; gap: 2px; align-items: center; }
 .nav-btn {
   background: none; border: 0; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 500;
@@ -312,9 +311,6 @@ dialog::backdrop { background: rgba(20, 24, 28, .45); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- Responsivo ---------- */
-@media (max-width: 960px) {
-  .tagline { display: none; }
-}
 @media (max-width: 680px) {
   :root { --topbar-h: 52px; }
   .topbar { padding: 0 8px; }
