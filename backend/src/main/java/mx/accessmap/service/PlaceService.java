@@ -27,6 +27,7 @@ public class PlaceService {
     private final ReviewRepository reviews;
     private final ReportRepository reports;
     private final UserRepository users;
+    private final CategoryService categories;
 
     /** Radio (grados, ~5 km) en el que se busca el baño adaptado más cercano. */
     private static final double NEAREST_RADIUS = 0.05;
@@ -39,7 +40,7 @@ public class PlaceService {
      * </ul>
      * {@code total} indica cuántos coinciden en realidad.
      */
-    public SearchResult search(String q, Category category, Set<AccessLevel> levels, Set<String> features,
+    public SearchResult search(String q, String category, Set<AccessLevel> levels, Set<String> features,
                                double[] bbox, double[] near, int limit) {
         Specification<Place> spec = PlaceSpecifications.filter(q, category, levels, features, bbox)
                 .and((root, cq, cb) -> {
@@ -82,6 +83,7 @@ public class PlaceService {
 
     @Transactional
     public PlaceDetail create(PlaceRequest req, User user) {
+        categories.requireUsable(req.category(), null);
         Place p = new Place();
         apply(p, req);
         p.setSource(PlaceSource.COMUNIDAD);
@@ -93,6 +95,7 @@ public class PlaceService {
     @Transactional
     public PlaceDetail update(Long id, PlaceRequest req, User user) {
         Place p = find(id);
+        categories.requireUsable(req.category(), p.getCategory());
         apply(p, req);
         p.setCommunityEdited(true); // la sincronización con OSM ya no sobrescribe esta información
         p.setUpdatedBy(user);

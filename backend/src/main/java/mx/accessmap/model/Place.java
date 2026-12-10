@@ -69,10 +69,9 @@ public class Place {
     @Column(length = 255)
     private String openingHours;
 
-    @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.VARCHAR) // VARCHAR y no ENUM de SQL: así se pueden agregar valores nuevos
+    /** Clave del catálogo de categorías ({@link PlaceCategory#getCode()}). */
     @Column(nullable = false, length = 20)
-    private Category category;
+    private String category;
 
     @Column(length = 150)
     private String address;

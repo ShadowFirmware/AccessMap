@@ -130,8 +130,8 @@ class ApiIntegrationTests {
     }
 
     @Test
-    void communityEditsSurviveOsmResync() throws Exception {
-        String token = register("Persona", "persona@test.mx");
+    void adminEditsSurviveOsmResync() throws Exception {
+        String token = login("admin@test.mx", "admin-pruebas"); // solo el superadministrador edita lugares
         long id = idOf("Paraíso del Café");
         JsonNode d = body(mvc.perform(get("/api/places/" + id)));
 
@@ -162,10 +162,16 @@ class ApiIntegrationTests {
     }
 
     @Test
-    void userCanAddPlaceReviewAndReport() throws Exception {
+    void adminManagesPlacesAndUserReviewsAndReports() throws Exception {
         String token = register("Prueba", "prueba@test.mx");
+        String admin = login("admin@test.mx", "admin-pruebas");
 
-        String created = mvc.perform(post("/api/places").header("Authorization", token)
+        // Un usuario normal no da de alta lugares: solo reseña y reporta
+        mvc.perform(post("/api/places").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"X\",\"category\":\"TIENDA\",\"lat\":18.92,\"lng\":-99.23,\"features\":{}}"))
+                .andExpect(status().isForbidden());
+
+        String created = mvc.perform(post("/api/places").header("Authorization", admin)
                         .contentType(MediaType.APPLICATION_JSON).content("""
                                 {"name":"Tienda Nueva","category":"TIENDA","lat":18.92,"lng":-99.23,"level":"NO_ACCESIBLE",
                                  "features":{"rampa":true,"puerta":true,"bano":true,"elevador":true,"estacionamiento":true,
@@ -179,13 +185,13 @@ class ApiIntegrationTests {
 
         // Al quitar instalaciones el nivel se recalcula: 1 instalación = parcial, ninguna (con datos) = no accesible
         String base = "{\"name\":\"Tienda Nueva\",\"category\":\"TIENDA\",\"lat\":18.92,\"lng\":-99.23,\"features\":%s}";
-        mvc.perform(put("/api/places/" + id).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/places/" + id).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
                         .content(base.formatted("{\"rampa\":true,\"bano\":false}")))
                 .andExpect(jsonPath("$.level").value("PARCIAL"));
-        mvc.perform(put("/api/places/" + id).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/places/" + id).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
                         .content(base.formatted("{\"rampa\":false}")))
                 .andExpect(jsonPath("$.level").value("NO_ACCESIBLE"));
-        mvc.perform(put("/api/places/" + id).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/places/" + id).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
                         .content(base.formatted("{}")))
                 .andExpect(jsonPath("$.level").value("DESCONOCIDO"));
 
@@ -210,7 +216,10 @@ class ApiIntegrationTests {
 
         mvc.perform(delete("/api/places/" + id).header("Authorization", token))
                 .andExpect(status().isForbidden());
-        mvc.perform(delete("/api/places/" + id).header("Authorization", login("admin@test.mx", "admin-pruebas")))
+        mvc.perform(put("/api/places/" + id).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content(base.formatted("{}")))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/places/" + id).header("Authorization", admin))
                 .andExpect(status().isNoContent());
     }
 
@@ -247,5 +256,89 @@ class ApiIntegrationTests {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin@test.mx\",\"password\":\"incorrecta\"}"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void superAdminManagesCategoriesCatalog() throws Exception {
+        String user = register("Usuario", "usuario@test.mx");
+        String superAdmin = login("admin@test.mx", "admin-pruebas");
+
+        // Lectura pública con las 12 categorías base y cuántos lugares tiene cada una
+        mvc.perform(get("/api/categories"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(12)))
+                .andExpect(jsonPath("$[?(@.code=='CAFE')].builtIn").value(true));
+
+        String mercado = "{\"code\":\"MERCADO\",\"label\":\"Mercado\",\"icon\":\"🧺\",\"active\":true}";
+        mvc.perform(post("/api/admin/categories").header("Authorization", user)
+                        .contentType(MediaType.APPLICATION_JSON).content(mercado))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/admin/categories").header("Authorization", superAdmin)
+                        .contentType(MediaType.APPLICATION_JSON).content(mercado))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/admin/categories").header("Authorization", superAdmin)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"con espacio\",\"label\":\"x\",\"icon\":\"x\",\"active\":true}"))
+                .andExpect(status().isBadRequest());
+
+        // Se puede usar en un lugar nuevo; con un lugar asignado ya no se puede eliminar
+        String place = "{\"name\":\"Mercado Adolfo López Mateos\",\"category\":\"%s\",\"lat\":18.92,\"lng\":-99.23,\"features\":{}}";
+        mvc.perform(post("/api/places").header("Authorization", superAdmin).contentType(MediaType.APPLICATION_JSON)
+                        .content(place.formatted("MERCADO")))
+                .andExpect(status().isCreated());
+        mvc.perform(delete("/api/admin/categories/MERCADO").header("Authorization", superAdmin))
+                .andExpect(status().isConflict());
+
+        // Desactivada: ya no se ofrece para lugares nuevos
+        mvc.perform(put("/api/admin/categories/MERCADO").header("Authorization", superAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"label\":\"Mercado público\",\"icon\":\"🧺\",\"active\":false}"))
+                .andExpect(jsonPath("$.label").value("Mercado público"))
+                .andExpect(jsonPath("$.places").value(1));
+        mvc.perform(post("/api/places").header("Authorization", superAdmin).contentType(MediaType.APPLICATION_JSON)
+                        .content(place.formatted("MERCADO")))
+                .andExpect(status().isBadRequest());
+
+        // Las categorías base no se eliminan
+        mvc.perform(delete("/api/admin/categories/CAFE").header("Authorization", superAdmin))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void eachUserHasOwnProfile() throws Exception {
+        String ana = register("Ana", "ana@test.mx");
+        String beto = register("Beto", "beto@test.mx");
+        long id = idOf("Paraíso del Café");
+
+        mvc.perform(get("/api/profile")).andExpect(status().isUnauthorized());
+
+        mvc.perform(post("/api/places/" + id + "/reviews").header("Authorization", ana)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"rating\":5,\"comment\":\"Muy amable\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(post("/api/places/" + id + "/reports").header("Authorization", ana)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"type\":\"OBSTACULO\"}"))
+                .andExpect(status().isCreated());
+
+        // Ana ve su actividad; Beto no ve la de Ana
+        mvc.perform(get("/api/profile").header("Authorization", ana))
+                .andExpect(jsonPath("$.email").value("ana@test.mx"))
+                .andExpect(jsonPath("$.role").value("USER"))
+                .andExpect(jsonPath("$.reviews").value(1))
+                .andExpect(jsonPath("$.openReports").value(1));
+        mvc.perform(get("/api/profile/reviews").header("Authorization", ana))
+                .andExpect(jsonPath("$[0].placeName").value("El Paraíso del Café"));
+        mvc.perform(get("/api/profile/reports").header("Authorization", beto))
+                .andExpect(jsonPath("$", hasSize(0)));
+
+        // Cambiar nombre y contraseña
+        mvc.perform(put("/api/profile").header("Authorization", ana)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Ana López\"}"))
+                .andExpect(jsonPath("$.name").value("Ana López"));
+        mvc.perform(put("/api/profile/password").header("Authorization", ana)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"currentPassword\":\"mal\",\"newPassword\":\"nueva123\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(put("/api/profile/password").header("Authorization", ana)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"currentPassword\":\"secreto1\",\"newPassword\":\"nueva123\"}"))
+                .andExpect(status().isNoContent());
+        login("ana@test.mx", "nueva123");
     }
 }

@@ -11,8 +11,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.Instant;
-import java.util.Collection;
 import java.util.List;
+import java.util.Collection;
 
 @Entity
 @Table(name = "users")
@@ -49,13 +49,17 @@ public class User implements UserDetails {
         this.role = role;
     }
 
+    /** Superadministrador: administra los catálogos de lugares y categorías. */
     public boolean isAdmin() {
-        return role == Role.ADMIN;
+        return role == Role.SUPERADMIN;
     }
 
+    /** Un SUPERADMIN también tiene ROLE_USER: puede hacer todo lo que hace un usuario. */
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+        return isAdmin()
+                ? List.of(new SimpleGrantedAuthority("ROLE_SUPERADMIN"), new SimpleGrantedAuthority("ROLE_USER"))
+                : List.of(new SimpleGrantedAuthority("ROLE_USER"));
     }
 
     @Override

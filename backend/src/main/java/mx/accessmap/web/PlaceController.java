@@ -8,7 +8,6 @@ import mx.accessmap.dto.ReportDtos.ReportRequest;
 import mx.accessmap.dto.ReviewDtos.ReviewDto;
 import mx.accessmap.dto.ReviewDtos.ReviewRequest;
 import mx.accessmap.model.AccessLevel;
-import mx.accessmap.model.Category;
 import mx.accessmap.model.User;
 import mx.accessmap.service.PlaceService;
 import mx.accessmap.service.ReportService;
@@ -50,7 +49,7 @@ public class PlaceController {
      */
     @GetMapping
     public ResponseEntity<List<PlaceSummary>> search(@RequestParam(required = false) String q,
-                                                     @RequestParam(required = false) Category category,
+                                                     @RequestParam(required = false) String category,
                                                      @RequestParam(required = false) Set<AccessLevel> levels,
                                                      @RequestParam(required = false) Set<String> features,
                                                      @RequestParam(required = false) String bbox,
@@ -87,21 +86,25 @@ public class PlaceController {
         return placeService.get(id);
     }
 
+    /* Catálogo de lugares: alta, edición y baja solo del superadministrador.
+       Los usuarios avisan de datos incorrectos con un reporte (POST /{id}/reports). */
+
     @PostMapping
+    @PreAuthorize("hasRole('SUPERADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public PlaceDetail create(@Valid @RequestBody PlaceRequest req, @AuthenticationPrincipal User user) {
         return placeService.create(req, user);
     }
 
-    /** Cualquier usuario registrado puede actualizar la información (mapa colaborativo). */
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('SUPERADMIN')")
     public PlaceDetail update(@PathVariable Long id, @Valid @RequestBody PlaceRequest req,
                               @AuthenticationPrincipal User user) {
         return placeService.update(id, req, user);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         placeService.delete(id);

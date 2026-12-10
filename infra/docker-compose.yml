@@ -1,0 +1,82 @@
+# Infraestructura compartida del EC2 para los 3 proyectos del equipo.
+#
+#   Internet -> 80/443 -> nginx (proxy inverso + HTTPS) -> contenedores de cada proyecto (red proxy-net)
+#                         certbot -> renueva los certificados de Let's Encrypt
+#                         duckdns -> mantiene el dominio apuntando a la IP pública del EC2
+#   3306 -> mysql (único puerto de base de datos expuesto, como pide la rúbrica)
+#
+# Primer arranque: ./scripts/init-letsencrypt.sh  (después basta con: docker compose up -d)
+name: infra
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      # La imagen oficial procesa *.template con envsubst y los deja en /etc/nginx/conf.d/
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/html:/usr/share/nginx/html:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    # Recarga la configuración cada 6 h para tomar los certificados renovados.
+    command: ["/bin/sh", "-c", "while :; do sleep 6h & wait $${!}; nginx -s reload; done & exec nginx -g 'daemon off;'"]
+    networks:
+      - proxy-net
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: certbot
+    restart: unless-stopped
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    # Intenta renovar cada 12 h (solo renueva si faltan menos de 30 días para que expire).
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      # Bases que se crean en el primer arranque (test y prod de cada proyecto), separadas por espacios.
+      PROJECT_DATABASES: ${PROJECT_DATABASES}
+      TZ: America/Mexico_City
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - proxy-net
+
+  duckdns:
+    image: lscr.io/linuxserver/duckdns:latest
+    container_name: duckdns
+    restart: unless-stopped
+    environment:
+      SUBDOMAINS: ${DUCKDNS_SUBDOMAIN}
+      TOKEN: ${DUCKDNS_TOKEN}
+      TZ: America/Mexico_City
+      LOG_FILE: "false"
+
+volumes:
+  mysql-data:
+
+networks:
+  proxy-net:
+    name: proxy-net
