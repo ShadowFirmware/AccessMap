@@ -126,12 +126,12 @@ Abre http://localhost:5173. Vite redirige `/api` al backend en `localhost:8080`,
 
 ## Despliegue (Docker + Jenkins en AWS EC2)
 
-- **Servidor:** AccessMap (integrante B) se despliega en el **servidor compartido** del equipo, que ya tiene nginx con HTTPS (Certbot), MySQL y Jenkins. El dominio es `ivan-utez.duckdns.org`.
+- **Servidor:** AccessMap (integrante B) se despliega en el **servidor compartido** del equipo, que ya tiene nginx con HTTPS (Certbot), MySQL y Jenkins. AccessMap usa su propio dominio, `pablo-utez.duckdns.org`, con su propio certificado.
 
   | Rama | URL | Base |
   |---|---|---|
-  | `test` | `https://ivan-utez.duckdns.org/accessmap-test/` (API en `/accessmap-test-api/`) | `accessmap_test` |
-  | `prod` | `https://ivan-utez.duckdns.org/accessmap/` (API en `/accessmap-api/`) | `accessmap_prod` |
+  | `test` | `https://pablo-utez.duckdns.org/accessmap-test/` (API en `/accessmap-test-api/`) | `accessmap_test` |
+  | `prod` | `https://pablo-utez.duckdns.org/accessmap/` (API en `/accessmap-api/`) | `accessmap_prod` |
 
 - **Flujo de ramas:** `main` (subida inicial) → `develop` → PR a `test` → PR a `prod`. El webhook de GitHub dispara el `Jenkinsfile`, que:
   1. toma el `.env` de la credencial de Jenkins del entorno,

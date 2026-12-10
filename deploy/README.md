@@ -2,12 +2,12 @@
 
 AccessMap es el proyecto del **integrante B**. Comparte el EC2 con los demás proyectos del equipo.
 
-Ese servidor ya tiene la infraestructura: nginx con HTTPS (Certbot), MySQL 8 y Jenkins, con el dominio de DuckDNS `ivan-utez.duckdns.org`. AccessMap solo agrega lo suyo.
+Ese servidor ya tiene la infraestructura: nginx con HTTPS (Certbot), MySQL 8 y Jenkins, con el dominio de DuckDNS `ivan-utez.duckdns.org`. AccessMap usa su propio dominio, `pablo-utez.duckdns.org` (mismo servidor, certificado propio), y solo agrega lo suyo.
 
 | Entorno | Rama | Proyecto Compose | API (host) | Front (host) | URL pública | Base |
 |---|---|---|---|---|---|---|
-| test | `test` | `accessmap` | 8090 | 8091 | `https://ivan-utez.duckdns.org/accessmap-test/` | `accessmap_test` |
-| prod | `prod` | `accessmap-prod` | 8092 | 8093 | `https://ivan-utez.duckdns.org/accessmap/` | `accessmap_prod` |
+| test | `test` | `accessmap` | 8090 | 8091 | `https://pablo-utez.duckdns.org/accessmap-test/` | `accessmap_test` |
+| prod | `prod` | `accessmap-prod` | 8092 | 8093 | `https://pablo-utez.duckdns.org/accessmap/` | `accessmap_prod` |
 
 - Contenedores: `accessmap-servicios-<env>` (API) y `accessmap-cliente-<env>` (front).
 - La API está en la red externa `integradora`, donde MySQL responde como `mysql-host`.
@@ -52,7 +52,7 @@ AccessMap crea sus tablas al arrancar (Hibernate `ddl-auto: update`), así que n
 
 El archivo `/home/ubuntu/environment/nginx/default.conf` es compartido, así que solo se **agregan** los bloques de `nginx-accessmap.conf`:
 
-1. Descargar la copia actual y agregar los bloques antes del `}` final del `server` 443.
+1. Pedir el certificado de `pablo-utez.duckdns.org` (comando al inicio de `nginx-accessmap.conf`) y agregar los dos `server` de ese archivo al final de `default.conf`, sin tocar los de `ivan-utez`.
 2. Respaldar con `sudo cp default.conf default.conf.bak.<fecha>`.
 3. Escribir con `sudo tee default.conf < nuevo` (mismo inodo; nada de `sed -i` ni `mv`).
 4. Comprobar con `docker exec nginx nginx -t` y, solo si es correcto, recargar con `docker exec nginx nginx -s reload`.
@@ -69,6 +69,6 @@ test    ──PR──► prod  (despliega /accessmap/)
 
 ```bash
 docker ps --filter name=accessmap --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
-curl -s -o /dev/null -w '%{http_code}\n' https://ivan-utez.duckdns.org/accessmap-test/
-curl -s -o /dev/null -w '%{http_code}\n' https://ivan-utez.duckdns.org/accessmap-test-api/categories
+curl -s -o /dev/null -w '%{http_code}\n' https://pablo-utez.duckdns.org/accessmap-test/
+curl -s -o /dev/null -w '%{http_code}\n' https://pablo-utez.duckdns.org/accessmap-test-api/categories
 ```
