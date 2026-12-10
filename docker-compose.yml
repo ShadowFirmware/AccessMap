@@ -32,7 +32,7 @@ services:
       SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD}
       OSM_IMPORT_ON_STARTUP: ${OSM_IMPORT_ON_STARTUP:-false}
       OSM_AUTO_LOAD: ${OSM_AUTO_LOAD:-true}
-      JAVA_OPTS: ${JAVA_OPTS:--Xms128m -Xmx384m -XX:+UseSerialGC}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms64m -Xmx192m -XX:MaxMetaspaceSize=128m -Xss512k -XX:+UseSerialGC}
     ports:
       - "${BACKEND_HOST_PORT}:8080"
     networks:
