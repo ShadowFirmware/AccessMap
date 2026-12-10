@@ -1,14 +1,36 @@
-# Proxy inverso único para los 3 proyectos (una sola configuración HTTPS).
+# Proxy inverso único para los 3 proyectos: una sola configuración HTTPS, con un dominio por proyecto.
 # La imagen de nginx sustituye ${DOMAIN} al arrancar; las variables propias de nginx ($host…) no se tocan.
 #
 # Cada proyecto publica sus puertos en el host y nginx llega a ellos por host.docker.internal.
 # El grupo de seguridad del EC2 no abre esos puertos a internet.
+#
+# Para agregar un dominio: 1) apuntarlo a la IP del servidor, 2) pedir su certificado
+#   docker exec certbot certbot certonly --webroot -w /var/www/certbot -d <dominio> --register-unsafely-without-email --agree-tos
+# y 3) agregar aquí su server { }. nginx no arranca si falta un certificado.
 
-# ---------- HTTP: validación de Let's Encrypt y redirección a HTTPS ----------
+# ---------- Común a todos los dominios ----------
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_prefer_server_ciphers off;
+ssl_session_cache shared:SSL:10m;
+
+add_header Strict-Transport-Security "max-age=31536000" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+client_max_body_size 10m;
+
+proxy_http_version 1.1;
+proxy_set_header Host $host;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Proto https;
+proxy_read_timeout 300s;   # la importación de OSM de AccessMap puede tardar
+
+# ---------- HTTP (todos los dominios): validación de Let's Encrypt y redirección a HTTPS ----------
 server {
-    listen 80;
-    listen [::]:80;
-    server_name ${DOMAIN};
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -19,32 +41,16 @@ server {
     }
 }
 
-# ---------- HTTPS ----------
+# ---------- AccessMap ----------
+# El "/api/" del proxy_pass sustituye al prefijo público: /accessmap-api/auth/login -> /api/auth/login
 server {
-    listen 443 ssl;
-    listen [::]:443 ssl;
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
     http2 on;
     server_name ${DOMAIN};
 
     ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_prefer_server_ciphers off;
-    ssl_session_cache shared:SSL:10m;
-
-    add_header Strict-Transport-Security "max-age=31536000" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-
-    client_max_body_size 10m;
-
-    # Encabezados para todas las apps (se heredan en cada location).
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto https;
-    proxy_read_timeout 300s;   # la importación de OSM del administrador puede tardar
 
     # Página de inicio con enlaces a los proyectos
     location = / {
@@ -52,7 +58,6 @@ server {
         try_files /index.html =404;
     }
 
-    # ---- AccessMap (el "/api/" del proxy_pass sustituye al prefijo público) ----
     location = /accessmap      { return 301 /accessmap/; }
     location = /accessmap-test { return 301 /accessmap-test/; }
     location /accessmap/          { proxy_pass http://host.docker.internal:8093/; }
@@ -60,5 +65,42 @@ server {
     location /accessmap-test/     { proxy_pass http://host.docker.internal:8091/; }
     location /accessmap-test-api/ { proxy_pass http://host.docker.internal:8090/api/; }
 
-    # ---- Proyectos 2 y 3: agregar aquí sus rutas con sus puertos, igual que AccessMap ----
+}
+
+# ---------- sgp ----------
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ivan-sgp.duckdns.org;
+
+    ssl_certificate     /etc/letsencrypt/live/ivan-sgp.duckdns.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ivan-sgp.duckdns.org/privkey.pem;
+
+    location = /         { return 302 /sgp/; }
+    location = /sgp      { return 301 /sgp/; }
+    location = /sgp-test { return 301 /sgp-test/; }
+    location /sgp/          { proxy_pass http://host.docker.internal:8084/; }
+    location /sgp-api/      { proxy_pass http://host.docker.internal:8083/api/; }
+    location /sgp-test/     { proxy_pass http://host.docker.internal:8082/; }
+    location /sgp-test-api/ { proxy_pass http://host.docker.internal:8081/api/; }
+}
+
+# ---------- evaly (test va dentro de /evaly/: gana el location más largo) ----------
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name evaly.duckdns.org;
+
+    ssl_certificate     /etc/letsencrypt/live/evaly.duckdns.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/evaly.duckdns.org/privkey.pem;
+
+    location = /           { return 302 /evaly/; }
+    location = /evaly      { return 301 /evaly/; }
+    location = /evaly/test { return 301 /evaly/test/; }
+    location /evaly/          { proxy_pass http://host.docker.internal:8088/; }
+    location /evaly/api/      { proxy_pass http://host.docker.internal:8087/api/; }
+    location /evaly/test/     { proxy_pass http://host.docker.internal:8086/; }
+    location /evaly/test/api/ { proxy_pass http://host.docker.internal:8085/api/; }
 }
