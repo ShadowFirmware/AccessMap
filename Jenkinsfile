@@ -32,6 +32,9 @@ pipeline {
                     def branch = env.BRANCH_NAME ?: (env.GIT_BRANCH ?: '').replaceFirst(/^origin\//, '')
                     if (branch in ['test', 'prod']) {
                         env.DEPLOY_ENV = branch
+                        // Las pruebas corren en el pipeline de test; prod solo recibe código que ya pasó por ahí.
+                        // Construir prod sin pruebas evita quedarse sin memoria en el servidor compartido (1.9 GB, sin swap).
+                        env.BACK_BUILD_ARGS = (branch == 'prod') ? '--build-arg SKIP_TESTS=true' : ''
                         echo "Rama ${branch}: se despliega el entorno ${branch}"
                     } else {
                         env.DEPLOY_ENV = ''
@@ -68,10 +71,11 @@ pipeline {
         stage('Construir y probar') {
             when { expression { env.DEPLOY_ENV } }
             steps {
-                // El build del backend corre las pruebas (mvn package); si fallan, no se despliega.
+                // En test el build del backend corre las pruebas (mvn package); si fallan, no se despliega.
+                // En prod se omiten (BACK_BUILD_ARGS) porque ya pasaron en test.
                 withCredentials([file(credentialsId: "accessmap-${env.DEPLOY_ENV}-env", variable: 'ENV_FILE')]) {
                     // Un servicio a la vez: el servidor compartido tiene poca memoria.
-                    sh 'docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" build --no-cache accessmap-back'
+                    sh 'docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" build --no-cache $BACK_BUILD_ARGS accessmap-back'
                     sh 'docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" build --no-cache accessmap-front'
                 }
             }
